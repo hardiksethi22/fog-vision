@@ -29,3 +29,7 @@ Figures use the real, openly licensed photographs in `paper/photos`; keep `CREDI
 not change the production `index.html` for an experiment. `test/index.html` is a patched copy of it, `lab.js` the UI,
 `motion.js` RedMode's engine (runs in a worker), `ai.js` the object detector. Check the engine with
 `node test/motion.sim.js`. Every deploy replaces the whole site, so always include `test/` in the zip.
+
+If the Netlify API answers 401, the saved token has expired. The Netlify connector's `deploy-site` operation also works: copy
+only the files listed in the zip above into a clean folder with a `netlify.toml` (`publish = "."`), and run the command it gives
+from there with `NODE_USE_ENV_PROXY=1`. Never commit that command: it contains a temporary access key.
