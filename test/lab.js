@@ -53,7 +53,7 @@ function startAI() {
     ai.onmessage = (m) => {
       const d = m.data; aBusy = false;
       if (d.error) { aErr = d.error; draw(); return; }
-      if (d.ready) { aReady = true; draw(); return; }
+      if (d.ready) { aReady = true; draw(); offline.saveAI(); return; }
       aMs = d.ms; follow(merge(d.boxes, d.t), d.t); draw();
     };
     ai.onerror = (e) => { aErr = e.message || 'could not load'; aBusy = false; draw(); };
@@ -120,7 +120,7 @@ function draw() {
   if (M) for (const b of M.boxes) if (!used.has(b)) frameBox(b, b.kind === 2 ? '#ffa21a' : '#ff2a2a', b.kind === 2 ? lw * 0.8 : lw, '');
   const t = [];
   if (cfg.red) t.push(mErr ? 'RedMode error: ' + mErr : src instanceof HTMLImageElement ? 'RedMode needs video, not a photo' : M ? `<b>&#9632;</b> moving <i>&#9632;</i> ahead, same direction &middot; ${M.state}${cfg.debug ? ` &middot; ${M.n} points &middot; ${M.ms.toFixed(0)} ms` : ''}` : 'RedMode starting');
-  if (cfg.ai) t.push(aErr ? 'AI error: ' + aErr.replace(/</g, '&lt;') : aReady ? `<u>&#9632;</u> AI${cfg.debug ? ` ${aMs.toFixed(0)} ms` : ''}` : 'AI loading (about 10 MB, first time only)');
+  if (cfg.ai) t.push(aErr ? 'AI error: ' + aErr.replace(/</g, '&lt;') : aReady ? `<u>&#9632;</u> AI${cfg.debug ? ` ${aMs.toFixed(0)} ms` : ''}` : 'AI loading (about 8 MB, first time only)');
   msg.innerHTML = t.join(' &nbsp; '); msg.style.display = t.length && src ? 'block' : 'none';
 }
 function refresh() { bRed.classList.toggle('on', cfg.red); bAI.classList.toggle('on', cfg.ai); if (cfg.ai) startAI(); draw(); }
@@ -138,5 +138,31 @@ vf.onchange = () => {
   v.onerror = () => { $('err').textContent = 'Could not play that video.'; };
   v.play().catch(() => {});
 };
+
+// ---------- offline use ----------
+const offline = { saved: false, ai: false, saveAI() { ask(true); } };
+window.__lab.offline = offline;
+const note = document.createElement('small'); note.id = 'offmsg'; $('start').appendChild(note);
+const bUp = mk('bUp', 'Update ready: tap to refresh', 'Load the new version'); bUp.style.cssText = 'background:#ffb300;color:#000;font-weight:700;display:none'; $('start').prepend(bUp);   // start screen only: never over the road
+const bIns = mk('bIns', 'Install as an app', 'Add to the home screen'); bIns.className = 'link'; bIns.style.display = 'none'; $('bVideo').after(bIns);
+const say = () => { note.textContent = !offline.saved ? '' : offline.ai ? 'Saved on this phone. The app and AI boxes work without internet.' : 'Saved on this phone. The app works without internet. Turn on AI boxes once to save the AI too (about 8 MB).'; };
+function ask(save) { const w = navigator.serviceWorker && navigator.serviceWorker.controller; if (w) w.postMessage({ ai: 1, save }); }
+let prompt = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; bIns.style.display = ''; });
+addEventListener('appinstalled', () => { bIns.style.display = 'none'; });
+bIns.onclick = () => { if (prompt) { prompt.prompt(); prompt = null; bIns.style.display = 'none'; } };
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker; let wanted = false;
+  sw.addEventListener('message', (e) => { if ('aiSaved' in e.data) { offline.ai = e.data.aiSaved; say(); if (offline.ai && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } });
+  // reload only when the user asked for the update, never in the middle of a drive
+  sw.addEventListener('controllerchange', () => { if (wanted) location.reload(); else ask(aReady); });
+  sw.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    const offer = () => { if (reg.waiting && sw.controller) { bUp.style.display = ''; bUp.onclick = () => { wanted = true; reg.waiting.postMessage({ update: 1 }); }; } };
+    offer();
+    reg.addEventListener('updatefound', () => { const n = reg.installing; n.addEventListener('statechange', () => { if (n.state === 'installed') offer(); }); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    return sw.ready;
+  }).then(() => { offline.saved = true; say(); ask(false); }).catch(() => {});
+}
 refresh();
 })();

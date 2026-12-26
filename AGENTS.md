@@ -10,7 +10,7 @@ Production: https://fogvision.in/ (custom domain, DNS at GoDaddy: A @ 75.2.60.5,
 A Netlify token is saved as a network secret for `api.netlify.com` in the cloud environment; send `Authorization: Bearer proxy-injected` and the proxy injects the real token.
 
     bash test/get-vendor.sh   # AI files for /test, not in git
-    zip -qr /tmp/site.zip index.html README.md LICENSE paper/fog-vision-paper.pdf paper/photos/CREDITS.md test -x test/motion.sim.js test/get-vendor.sh
+    zip -qr /tmp/site.zip index.html README.md LICENSE paper/fog-vision-paper.pdf paper/photos/CREDITS.md test -x test/motion.sim.js test/get-vendor.sh test/stamp.mjs
     curl -sS -X POST https://api.netlify.com/api/v1/sites/44c31011-bbbd-42de-a104-db41c74b0a61/deploys \
       -H "Authorization: Bearer proxy-injected" -H "Content-Type: application/zip" --data-binary @/tmp/site.zip
 
@@ -29,6 +29,10 @@ Figures use the real, openly licensed photographs in `paper/photos`; keep `CREDI
 not change the production `index.html` for an experiment. `test/index.html` is a patched copy of it, `lab.js` the UI,
 `motion.js` RedMode's engine (runs in a worker), `ai.js` the object detector. Check the engine with
 `node test/motion.sim.js`. Every deploy replaces the whole site, so always include `test/` in the zip.
+
+/test works offline through `test/sw.js` (scope `/test/` only). **After any change in `test/`, run `node test/stamp.mjs` before
+deploying**, or visitors keep the old version. New app files must also be listed in `APP_FILES`. To retire /test, deploy a `sw.js`
+that deletes its caches and unregisters itself; just deleting the file leaves saved copies on phones.
 
 If the Netlify API answers 401, the saved token has expired. The Netlify connector's `deploy-site` operation also works: copy
 only the files listed in the zip above into a clean folder with a `netlify.toml` (`publish = "."`), and run the command it gives
