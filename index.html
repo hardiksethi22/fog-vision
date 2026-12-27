@@ -57,6 +57,20 @@ gtag('js', new Date());
   #start .safety { border:1px solid var(--amber-d); background:#1a1406; color:#ffd27a; border-radius:10px; padding:10px 14px; max-width:420px; }
   #start small { color:var(--mut); max-width:420px; }
   #err { color:#ff7a6a; max-width:420px; }
+  #start { justify-content:safe center; overflow-y:auto; touch-action:pan-y; }
+  #start > * { flex:none; }
+  #camhint { margin-top:-6px; font-size:13px; color:#ccc; }
+  #camhelp { display:none; max-width:420px; width:100%; text-align:left; background:#17171a; border:1px solid var(--amber-d); border-radius:14px; padding:14px 16px; }
+  #camhelp h2 { margin:0 0 2px; font-size:18px; color:var(--amber); }
+  #camhelp p { color:#ccc; margin:0 0 8px; }
+  #camhelp ol { margin:8px 0; padding-left:22px; }
+  #camhelp li { margin:0 0 9px; }
+  #camhelp .hi { display:block; color:#b9b9b9; }
+  #camhelp button { width:100%; margin-top:6px; }
+  #camhelp .tip { font-size:12.5px; color:#aaa; margin:10px 0 0; }
+  /* while help is open, only the help, the title and the safety note stay */
+  #start.help > *:not(h1):not(.safety):not(#camhelp) { display:none; }
+  #start.help #camhelp { display:block; }
   .igcard { display:flex; align-items:center; gap:12px; width:100%; max-width:360px; padding:10px 12px;
     border-radius:16px; text-decoration:none; color:#fff; text-align:left; position:relative;
     background:linear-gradient(#141416,#141416) padding-box,
@@ -115,6 +129,8 @@ gtag('js', new Date());
   <p>Real-time fog and low-light enhancement on your phone's rear camera. Everything runs on your device. Your camera video is never uploaded. We use Google to count visits.</p>
   <div class="safety"><b>Safety:</b> For a passenger or a dashboard-mounted phone. The driver should not hold or watch the screen.</div>
   <button class="big" id="bStart">Start camera</button>
+  <div id="camhint">Your phone will ask for the camera. Tap <b>Allow</b>.<br><span lang="hi">फ़ोन कैमरे की अनुमति मांगेगा, <b>Allow</b> दबाएं।</span></div>
+  <div id="camhelp" role="alert"></div>
   <button class="link" id="bTest">or test with a photo</button>
   <div id="err"></div>
   <small>This only enhances what the camera can already see. It does not replace fog lights, low speed or a safe following distance.</small>
@@ -597,10 +613,41 @@ function count(name) { if (counted[name]) return; counted[name] = 1; try { gtag(
 function countMode() { count('mode_' + ({ toon:'cartoon' }[state.preset] || state.preset)); }
 var CAM_FAIL = { NotAllowedError:'denied', SecurityError:'denied', NotFoundError:'not_found', OverconstrainedError:'not_found', NotReadableError:'busy', AbortError:'busy' };
 
+// Help after a refusal. A closed pop-up only needs another tap; a real block needs the phone's settings.
+var refused = false, camPerm = null, iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+function step(en, hi) { return '<li>' + en + '<span class="hi" lang="hi">' + hi + '</span></li>'; }
+function cameraHelp() {
+  var show = function (blocked) {
+    var h, again = '<button class="big" id="bAgain">Try again / फिर से कोशिश करें</button>';
+    if (!blocked) {
+      h = '<h2>Camera permission needed</h2><p>Tap the button, then choose <b>Allow</b>.<span class="hi" lang="hi">नीचे बटन दबाएं, फिर <b>Allow</b> चुनें।</span></p>' + again;
+    } else {
+      h = '<h2>The camera is blocked</h2><p>Turn it on like this:<span class="hi" lang="hi">इसे ऐसे चालू करें:</span></p><ol>' + (iOS
+        ? step('Tap the small button beside the website address, then the <b>&hellip;</b> menu if you see one', 'वेबसाइट के पते के पास वाला छोटा बटन दबाएं, <b>&hellip;</b> दिखे तो उसे भी दबाएं') +
+          step('Open <b>Website Settings</b> and set <b>Camera</b> to <b>Allow</b>', '<b>Website Settings</b> खोलें और <b>Camera</b> को <b>Allow</b> करें')
+        : step('Tap the small icon just left of <b>fogvision.in</b> at the top', 'ऊपर <b>fogvision.in</b> के बाईं ओर वाला छोटा आइकन दबाएं') +
+          step('Open <b>Permissions</b> and turn on <b>Camera</b>', '<b>Permissions</b> खोलें और <b>Camera</b> चालू करें')) +
+        step('Come back here and tap <b>Try again</b>', 'यहां वापस आकर <b>Try again</b> दबाएं') + '</ol>' + again +
+        '<p class="tip">Still not working? ' + (iOS ? 'Open the phone&rsquo;s Settings, find your browser and allow Camera.' : 'Open the phone&rsquo;s Settings &rarr; Apps &rarr; your browser &rarr; Permissions &rarr; Camera &rarr; Allow.') + ' If you opened this inside another app, open <b>fogvision.in</b> in ' + (iOS ? 'Safari' : 'Chrome') + ' instead.</p>';
+    }
+    $('camhelp').innerHTML = h + '<p class="tip">Your camera video stays on your phone. <span lang="hi">कैमरे का वीडियो आपके फ़ोन में ही रहता है।</span></p>';
+    $('bAgain').addEventListener('click', function () { $('bStart').click(); });
+    startEl.classList.add('help'); startEl.scrollTop = 0;
+    count(blocked ? 'camera_help_blocked' : 'camera_help_tap_again');
+  };
+  // iPhones may answer 'prompt' here even after a refusal, which is right: they ask again on the next tap.
+  try {
+    navigator.permissions.query({ name:'camera' }).then(function (p) {
+      show(p.state === 'denied');
+      if (!camPerm) { camPerm = p; p.onchange = function () { if (p.state === 'granted' && startEl.classList.contains('help')) $('bStart').click(); }; }
+    }, function () { show(true); });
+  } catch (e) { show(true); }
+}
+
 var stream = null;
 $('bStart').addEventListener('click', function () {
   errEl.textContent = '';
-  count('camera_tapped');
+  count('camera_tapped'); startEl.classList.remove('help');
   if (!gl) { errEl.textContent = 'WebGL is not available on this device/browser.'; count('camera_failed_no_webgl'); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     count('camera_failed_unsupported');
@@ -616,9 +663,11 @@ $('bStart').addEventListener('click', function () {
     var pl = vid.play(); if (pl && pl.catch) pl.catch(function () {});
     source = vid; resetAcc = true; airA = -1;
     enterApp();
-    count('camera_started'); countMode();
+    count('camera_started'); countMode(); if (refused) count('camera_recovered');
   }).catch(function (e) {
-    count('camera_failed_' + (CAM_FAIL[e && e.name] || 'other'));
+    var why = CAM_FAIL[e && e.name] || 'other';
+    count('camera_failed_' + why);
+    if (why === 'denied') { refused = true; cameraHelp(); return; }
     errEl.textContent = 'Could not start the camera: ' + (e && (e.message || e.name) || e);
   });
 });
