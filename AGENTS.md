@@ -37,3 +37,8 @@ that deletes its caches and unregisters itself; just deleting the file leaves sa
 If the Netlify API answers 401, the saved token has expired. The Netlify connector's `deploy-site` operation also works: copy
 only the files listed in the zip above into a clean folder with a `netlify.toml` (`publish = "."`), and run the command it gives
 from there with `NODE_USE_ENV_PROXY=1`. Never commit that command: it contains a temporary access key.
+
+## Visit counting
+
+Production `index.html` loads Google Tag Manager (GTM-KZP2FKHL, which contains Google Analytics G-PRB1P52X2Q). `/test` has none,
+on purpose. Never send camera images, location or personal details to it. Keep the consent lines above the loader.
