@@ -4,7 +4,7 @@
 
 A 100% front-end web app that uses the phone's rear camera and a real-time WebGL filter to help you see a road in dense night fog more clearly. There's no backend, your video is never uploaded and nothing is installed. It's a single `index.html`.
 
-**Live:** https://fogvision.in/ (also https://fog-vision.netlify.app/; hosted on Netlify)
+**Live:** https://fogvision.in/ (the original; hosted on Netlify)
 
 > **Safety:** For a passenger or a dashboard-mounted phone. The driver should not hold or watch the screen. The app only enhances what the camera can already see. It doesn't replace fog lights, low speed or a safe following distance.
 

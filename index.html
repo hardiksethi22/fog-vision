@@ -9,8 +9,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Fog Vision: real-time on-device fog and low-light enhancement for your phone camera. Your video is never uploaded.">
-<title>Fog Vision</title>
+<meta name="description" content="Fog Vision is a free fog camera for your phone. Open it, tap Start, and see a foggy or dark road more clearly, live. No app to install. कोहरे में साफ़ देखने का कैमरा।">
+<title>Fog Vision: Free Fog Camera for Your Phone (fogvision.in)</title>
+<link rel="canonical" href="https://fogvision.in/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fog Vision">
+<meta property="og:url" content="https://fogvision.in/">
+<meta property="og:title" content="Fog Vision: free fog camera for your phone">
+<meta property="og:description" content="Makes a foggy road easier to see, live on your phone. No app to install.">
+<meta property="og:image" content="https://fogvision.in/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://fogvision.in/#site","url":"https://fogvision.in/","name":"Fog Vision","alternateName":["FogVision","Fog Camera","fogvision.in"],"inLanguage":["en","hi"]},{"@type":"WebApplication","name":"Fog Vision","alternateName":"FogVision","url":"https://fogvision.in/","description":"Free fog camera that runs in the phone browser and makes a foggy or dark road easier to see, live.","applicationCategory":"UtilitiesApplication","operatingSystem":"Android, iOS","browserRequirements":"Requires a camera and WebGL","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"license":"https://opensource.org/license/mit","image":"https://fogvision.in/share.jpg","sameAs":"https://github.com/nsisodiya/fog-vision","author":{"@type":"Person","name":"Narendra Sisodiya","url":"https://www.instagram.com/narendra_sisodiya_1983/"}}]}
+</script>
 <!-- inline, so phones do not spend an extra request on it -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121216'/%3E%3Cpath d='M5 32 14 13h4l9 19z' fill='%2334353c'/%3E%3Cpath d='M15.5 14h1l.4 4h-1.800zM15 20h2l.5 5h-3zM14.300 27h3.400l.5 5h-4.400z' fill='%23ffb300'/%3E%3Cpath d='M4 9h20M8 12h19' stroke='%23dfe2e8' stroke-width='2' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E">
 <!-- Google Tag Manager, for counting visits. Advertising storage is off everywhere; analytics cookies are off in the EEA, UK and Switzerland. -->
@@ -78,11 +91,15 @@ gtag('js', new Date());
     #info .igbtn { padding:7px 11px; font-size:12px; }
   }
   #bInfoX { position:absolute; right:8px; top:8px; width:40px; height:40px; padding:0; background:none; border:0; font-size:24px; line-height:1; color:#bbb; }
+  #about { width:100%; max-width:420px; text-align:left; border-top:1px solid #2a2a2a; margin-top:14px; padding-top:6px; }
+  #about h2 { font-size:17px; color:var(--amber); margin:16px 0 6px; }
+  #about details { border-bottom:1px solid #2a2a2a; padding:10px 0; }
+  #about summary { cursor:pointer; color:#eee; }
+  #about details p { margin-top:6px; }
+  #about a { color:var(--amber); }
+  @media (max-width:420px) { #start .igtxt em { font-size:11.5px; } #start .igcard { gap:9px; } }
   #bStart { display:inline-flex; align-items:center; gap:10px; }
   #bStart:disabled { opacity:.75; }
-  #safe { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 18px); transform:translateX(-50%); width:max-content; max-width:calc(100% - 128px);
-    background:#1a1406f0; border:1px solid var(--amber-d); color:#ffd27a; border-radius:10px; padding:9px 14px; font-size:13px; text-align:center; pointer-events:none; opacity:0; transition:opacity .4s; }
-  #safe.on { opacity:1; }
   #camhint { margin-top:-6px; font-size:13px; color:#ccc; }
   #camhelp { display:none; max-width:420px; width:100%; text-align:left; background:#17171a; border:1px solid var(--amber-d); border-radius:14px; padding:14px 16px; }
   #camhelp h2 { margin:0 0 2px; font-size:18px; color:var(--amber); }
@@ -158,8 +175,6 @@ gtag('js', new Date());
   <p class="site">The original is at <b>fogvision.in</b></p>
 </div></div>
 
-<div id="safe"><b>Safety:</b> For a passenger or a mounted phone. The driver should not hold or watch the screen.</div>
-
 <div id="start">
   <h1>Fog Vision</h1>
   <p>Real-time fog and low-light enhancement on your phone's rear camera. Everything runs on your device. Your camera video is never uploaded. We use Google to count visits.</p>
@@ -172,6 +187,18 @@ gtag('js', new Date());
   <small>This only enhances what the camera can already see. It does not replace fog lights, low speed or a safe following distance.</small>
   <a class="igcard" href="https://www.instagram.com/narendra_sisodiya_1983/" target="_blank" rel="noopener" aria-label="Follow Narendra Sisodiya on Instagram"><span class="igava"><span>NS</span></span><span class="igtxt"><small>Built by</small><b>Narendra Sisodiya</b><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@narendra_sisodiya_1983</em></span><span class="igbtn">Follow</span></a>
   <div class="oss">Free &amp; open source · MIT License <a href="https://github.com/nsisodiya/fog-vision" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div>
+  <section id="about">
+    <h2>A free fog camera in your browser</h2>
+    <p>Fog Vision (fogvision.in) takes the live picture from your phone's camera, reduces the haze and lifts the contrast, so road edges, lane lines and vehicles stand out more. There is no app to install.</p>
+    <h2 lang="hi">कोहरे में साफ़ देखने का कैमरा</h2>
+    <p lang="hi">Fog Vision आपके फ़ोन के कैमरे की तस्वीर से धुंध कम करता है, ताकि कोहरे में सड़क, लेन और गाड़ियां ज़्यादा साफ़ दिखें। यह मुफ़्त है और कोई ऐप इंस्टॉल नहीं करना पड़ता।</p>
+    <h2>Questions</h2>
+    <details><summary>How do I use it?</summary><p>Open fogvision.in on your phone, tap Start camera and choose Allow. Then pick Light fog, Dense fog, Lane assist or Night boost at the top.</p></details>
+    <details><summary>Can it see through thick fog?</summary><p>No. It makes faint things easier to see, but it cannot show what the camera did not capture. Drive slowly and use your fog lights.</p></details>
+    <details><summary>Does it work on Android and iPhone?</summary><p>Yes, in an up-to-date Chrome or Safari.</p></details>
+    <details><summary>Is my video uploaded?</summary><p>No. The picture is processed on your phone and never leaves it.</p></details>
+    <details><summary>Who made it?</summary><p>Narendra Sisodiya. The code is open source, and the <a href="/paper/fog-vision-paper.pdf">technical paper</a> explains how it works.</p></details>
+  </section>
 </div>
 
 <script>
@@ -692,10 +719,10 @@ Array.prototype.forEach.call(document.querySelectorAll('.igcard'), function (a) 
 
 var starting = false;
 function busy(on) { starting = on; $('bStart').disabled = on; $('bStartText').textContent = on ? 'Starting camera\u2026' : 'Start camera'; }
-function startCamera(auto) {
+function startCamera() {
   if (starting) return;
   errEl.textContent = '';
-  count(auto ? 'camera_auto' : 'camera_tapped'); startEl.classList.remove('help');
+  count('camera_tapped'); startEl.classList.remove('help');
   if (!gl) { errEl.textContent = 'WebGL is not available on this device/browser.'; count('camera_failed_no_webgl'); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     count('camera_failed_unsupported');
@@ -714,7 +741,6 @@ function startCamera(auto) {
     source = vid; resetAcc = true; airA = -1;
     enterApp();
     count('camera_started'); countMode(); if (refused) count('camera_recovered');
-    if (auto) { $('safe').classList.add('on'); setTimeout(function () { $('safe').classList.remove('on'); }, 6000); }
   }).catch(function (e) {
     busy(false);
     var why = CAM_FAIL[e && e.name] || 'other';
@@ -723,18 +749,10 @@ function startCamera(auto) {
     errEl.textContent = 'Could not start the camera: ' + (e && (e.message || e.name) || e);
   });
 }
-$('bStart').addEventListener('click', function () { startCamera(false); });
-// Camera already allowed on an earlier visit: go straight to the live view, once this tab is really being looked at.
+$('bStart').addEventListener('click', startCamera);
+// The camera only ever starts from a tap, so everyone sees the start screen. If it is already allowed, drop the 'tap Allow' hint.
 try {
-  navigator.permissions.query({ name:'camera' }).then(function (p) {
-    if (p.state !== 'granted') return;
-    var go = function () {
-      if (document.visibilityState !== 'visible') return;
-      document.removeEventListener('visibilitychange', go);
-      if (!source) startCamera(true);
-    };
-    document.addEventListener('visibilitychange', go); go();
-  }, function () {});
+  navigator.permissions.query({ name:'camera' }).then(function (p) { if (p.state === 'granted') $('camhint').style.display = 'none'; }, function () {});
 } catch (e) {}
 
 // ---------- Photo test ----------

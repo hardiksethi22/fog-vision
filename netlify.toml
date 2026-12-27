@@ -1,0 +1,10 @@
+[build]
+  publish = "."
+  command = ""
+
+# One address for search engines and links.
+[[redirects]]
+  from = "https://fog-vision.netlify.app/*"
+  to = "https://fogvision.in/:splat"
+  status = 301
+  force = true
