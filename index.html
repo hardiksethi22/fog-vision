@@ -59,6 +59,11 @@ gtag('js', new Date());
   #err { color:#ff7a6a; max-width:420px; }
   #start { justify-content:safe center; overflow-y:auto; touch-action:pan-y; }
   #start > * { flex:none; }
+  #bStart { display:inline-flex; align-items:center; gap:10px; }
+  #bStart:disabled { opacity:.75; }
+  #safe { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 18px); transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px);
+    background:#1a1406f0; border:1px solid var(--amber-d); color:#ffd27a; border-radius:10px; padding:9px 14px; font-size:13px; text-align:center; pointer-events:none; opacity:0; transition:opacity .4s; }
+  #safe.on { opacity:1; }
   #camhint { margin-top:-6px; font-size:13px; color:#ccc; }
   #camhelp { display:none; max-width:420px; width:100%; text-align:left; background:#17171a; border:1px solid var(--amber-d); border-radius:14px; padding:14px 16px; }
   #camhelp h2 { margin:0 0 2px; font-size:18px; color:var(--amber); }
@@ -124,11 +129,13 @@ gtag('js', new Date());
 
 <div id="tune"><div id="tuneCredit"><a class="igcard" href="https://www.instagram.com/narendra_sisodiya_1983/" target="_blank" rel="noopener" aria-label="Follow Narendra Sisodiya on Instagram"><span class="igava"><span>NS</span></span><span class="igtxt"><small>Built by</small><b>Narendra Sisodiya</b><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@narendra_sisodiya_1983</em></span><span class="igbtn">Follow</span></a><div class="oss">Free &amp; open source · MIT License <a href="https://github.com/nsisodiya/fog-vision" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div></div></div>
 
+<div id="safe"><b>Safety:</b> For a passenger or a mounted phone. The driver should not hold or watch the screen.</div>
+
 <div id="start">
   <h1>Fog Vision</h1>
   <p>Real-time fog and low-light enhancement on your phone's rear camera. Everything runs on your device. Your camera video is never uploaded. We use Google to count visits.</p>
   <div class="safety"><b>Safety:</b> For a passenger or a dashboard-mounted phone. The driver should not hold or watch the screen.</div>
-  <button class="big" id="bStart">Start camera</button>
+  <button class="big" id="bStart"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.500h3.200L9 5h6l1.800 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 20 19.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><circle cx="12" cy="13" r="3.600"/></svg><span id="bStartText">Start camera</span></button>
   <div id="camhint">Your phone will ask for the camera. Tap <b>Allow</b>.<br><span lang="hi">फ़ोन कैमरे की अनुमति मांगेगा, <b>Allow</b> दबाएं।</span></div>
   <div id="camhelp" role="alert"></div>
   <button class="link" id="bTest">or test with a photo</button>
@@ -645,18 +652,23 @@ function cameraHelp() {
 }
 
 var stream = null;
-$('bStart').addEventListener('click', function () {
+var starting = false;
+function busy(on) { starting = on; $('bStart').disabled = on; $('bStartText').textContent = on ? 'Starting camera\u2026' : 'Start camera'; }
+function startCamera(auto) {
+  if (starting) return;
   errEl.textContent = '';
-  count('camera_tapped'); startEl.classList.remove('help');
+  count(auto ? 'camera_auto' : 'camera_tapped'); startEl.classList.remove('help');
   if (!gl) { errEl.textContent = 'WebGL is not available on this device/browser.'; count('camera_failed_no_webgl'); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     count('camera_failed_unsupported');
     errEl.textContent = 'Camera API not available. Open this page over HTTPS in Safari or Chrome.'; return;
   }
+  busy(true);
   navigator.mediaDevices.getUserMedia({
     video: { facingMode:{ ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 }, frameRate:{ ideal:30 } },
     audio: false
   }).then(function (s) {
+    busy(false);
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
     stream = s;
     vid.srcObject = s;
@@ -664,13 +676,28 @@ $('bStart').addEventListener('click', function () {
     source = vid; resetAcc = true; airA = -1;
     enterApp();
     count('camera_started'); countMode(); if (refused) count('camera_recovered');
+    if (auto) { $('safe').classList.add('on'); setTimeout(function () { $('safe').classList.remove('on'); }, 6000); }
   }).catch(function (e) {
+    busy(false);
     var why = CAM_FAIL[e && e.name] || 'other';
     count('camera_failed_' + why);
     if (why === 'denied') { refused = true; cameraHelp(); return; }
     errEl.textContent = 'Could not start the camera: ' + (e && (e.message || e.name) || e);
   });
-});
+}
+$('bStart').addEventListener('click', function () { startCamera(false); });
+// Camera already allowed on an earlier visit: go straight to the live view, once this tab is really being looked at.
+try {
+  navigator.permissions.query({ name:'camera' }).then(function (p) {
+    if (p.state !== 'granted') return;
+    var go = function () {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', go);
+      if (!source) startCamera(true);
+    };
+    document.addEventListener('visibilitychange', go); go();
+  }, function () {});
+} catch (e) {}
 
 // ---------- Photo test ----------
 function pickPhoto() { fileIn.value = ''; fileIn.click(); }

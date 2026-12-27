@@ -43,4 +43,4 @@ from there with `NODE_USE_ENV_PROXY=1`. Never commit that command: it contains a
 Production `index.html` loads Google Tag Manager (GTM-KZP2FKHL, which contains Google Analytics G-PRB1P52X2Q). `/test` has none,
 on purpose. Never send camera images, location or personal details to it. Keep the consent lines above the loader.
 
-Usage counts in `index.html` go through `count()`: fixed names only (`camera_tapped`, `camera_started`, `camera_failed_*`, `camera_help_*`, `camera_recovered` (started after a refusal), `mode_*`), once per page load.
+Usage counts in `index.html` go through `count()`: fixed names only (`camera_auto` = started by itself because the camera was already allowed, `camera_tapped`, `camera_started`, `camera_failed_*`, `camera_help_*`, `camera_recovered` (started after a refusal), `mode_*`), once per page load.
