@@ -11,6 +11,8 @@
 <meta name="theme-color" content="#000000">
 <meta name="description" content="Fog Vision: real-time on-device fog and low-light enhancement for your phone camera. Your video is never uploaded.">
 <title>Fog Vision</title>
+<!-- inline, so phones do not spend an extra request on it -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121216'/%3E%3Cpath d='M5 32 14 13h4l9 19z' fill='%2334353c'/%3E%3Cpath d='M15.5 14h1l.4 4h-1.800zM15 20h2l.5 5h-3zM14.300 27h3.400l.5 5h-4.400z' fill='%23ffb300'/%3E%3Cpath d='M4 9h20M8 12h19' stroke='%23dfe2e8' stroke-width='2' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E">
 <!-- Google Tag Manager, for counting visits. Advertising storage is off everywhere; analytics cookies are off in the EEA, UK and Switzerland. -->
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -589,11 +591,19 @@ function enterApp() {
 }
 
 // ---------- Camera ----------
+// Anonymous usage counts: only these fixed names are ever sent, each at most once per page load.
+var counted = {};
+function count(name) { if (counted[name]) return; counted[name] = 1; try { gtag('event', name); } catch (e) {} }
+function countMode() { count('mode_' + ({ toon:'cartoon' }[state.preset] || state.preset)); }
+var CAM_FAIL = { NotAllowedError:'denied', SecurityError:'denied', NotFoundError:'not_found', OverconstrainedError:'not_found', NotReadableError:'busy', AbortError:'busy' };
+
 var stream = null;
 $('bStart').addEventListener('click', function () {
   errEl.textContent = '';
-  if (!gl) { errEl.textContent = 'WebGL is not available on this device/browser.'; return; }
+  count('camera_tapped');
+  if (!gl) { errEl.textContent = 'WebGL is not available on this device/browser.'; count('camera_failed_no_webgl'); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    count('camera_failed_unsupported');
     errEl.textContent = 'Camera API not available. Open this page over HTTPS in Safari or Chrome.'; return;
   }
   navigator.mediaDevices.getUserMedia({
@@ -606,7 +616,9 @@ $('bStart').addEventListener('click', function () {
     var pl = vid.play(); if (pl && pl.catch) pl.catch(function () {});
     source = vid; resetAcc = true; airA = -1;
     enterApp();
+    count('camera_started'); countMode();
   }).catch(function (e) {
+    count('camera_failed_' + (CAM_FAIL[e && e.name] || 'other'));
     errEl.textContent = 'Could not start the camera: ' + (e && (e.message || e.name) || e);
   });
 });
@@ -641,7 +653,7 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), functio
   b.addEventListener('click', function () {
     var k = b.getAttribute('data-preset');
     state.preset = k; state.p = Object.assign({}, PRESETS[k]);
-    syncSliders(); refreshButtons(); save();
+    syncSliders(); refreshButtons(); save(); countMode();
   });
 });
 $('bCompare').addEventListener('click', function () { state.compare = !state.compare; refreshButtons(); });

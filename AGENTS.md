@@ -10,7 +10,7 @@ Production: https://fogvision.in/ (custom domain, DNS at GoDaddy: A @ 75.2.60.5,
 A Netlify token is saved as a network secret for `api.netlify.com` in the cloud environment; send `Authorization: Bearer proxy-injected` and the proxy injects the real token.
 
     bash test/get-vendor.sh   # AI files for /test, not in git
-    zip -qr /tmp/site.zip index.html README.md LICENSE paper/fog-vision-paper.pdf paper/photos/CREDITS.md test -x test/motion.sim.js test/get-vendor.sh test/stamp.mjs
+    zip -qr /tmp/site.zip index.html favicon.ico apple-touch-icon.png README.md LICENSE paper/fog-vision-paper.pdf paper/photos/CREDITS.md test -x test/motion.sim.js test/get-vendor.sh test/stamp.mjs
     curl -sS -X POST https://api.netlify.com/api/v1/sites/44c31011-bbbd-42de-a104-db41c74b0a61/deploys \
       -H "Authorization: Bearer proxy-injected" -H "Content-Type: application/zip" --data-binary @/tmp/site.zip
 
@@ -42,3 +42,5 @@ from there with `NODE_USE_ENV_PROXY=1`. Never commit that command: it contains a
 
 Production `index.html` loads Google Tag Manager (GTM-KZP2FKHL, which contains Google Analytics G-PRB1P52X2Q). `/test` has none,
 on purpose. Never send camera images, location or personal details to it. Keep the consent lines above the loader.
+
+Usage counts in `index.html` go through `count()`: fixed names only (`camera_tapped`, `camera_started`, `camera_failed_*`, `mode_*`), once per page load.
