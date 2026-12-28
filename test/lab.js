@@ -1,7 +1,7 @@
-/* Fog Vision experiments (hidden test page): RedMode and AI boxes. MIT License, (c) 2026 Narendra Sisodiya. */
+/* Fog Vision experiments (hidden test page): RedMode, AI boxes, fog meter and red-light finder. MIT License, (c) 2026 Narendra Sisodiya. */
 (function () {
 'use strict';
-const $ = (id) => document.getElementById(id), KEY = 'fogvision.lab.v1', cfg = { red: true, ai: false, debug: false, sens: 0.5 };
+const $ = (id) => document.getElementById(id), KEY = 'fogvision.lab.v1', cfg = { red: true, ai: false, fog: true, lamp: true, debug: false, sens: 0.5 };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} };
 
@@ -10,13 +10,17 @@ const style = document.createElement('style');
 style.textContent = `#ov{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #labmsg{position:fixed;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 8px);font-size:12px;color:#ddd;background:#000a;border-radius:8px;padding:5px 9px;pointer-events:none;max-width:calc(100% - 20px);display:none}
 #start{justify-content:safe center;overflow-y:auto;touch-action:pan-y}#start *{flex:none}#labmsg b{color:#ff4b4b}#labmsg i{color:#ffa21a;font-style:normal}#labmsg u{color:#46d5ff;text-decoration:none}
-#bRed.on{background:#e01919;border-color:#e01919;color:#fff}#bAI.on{background:#0e9ec9;border-color:#0e9ec9;color:#fff}`;
+#bRed.on{background:#e01919;border-color:#e01919;color:#fff}#bAI.on{background:#0e9ec9;border-color:#0e9ec9;color:#fff}
+#fogm{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 58px);display:none;padding:9px 16px;border-radius:12px;text-align:center;font-size:19px;font-weight:700;line-height:1.3;pointer-events:none;width:max-content;max-width:calc(100% - 24px)}#fogm small{display:block;font-size:14px;font-weight:600}
+#fogm.l2,#fogm.l5{background:#ffb300;color:#000}#fogm.l3,#fogm.l4{background:#d31414;color:#fff}`;
 document.head.appendChild(style);
 const ov = document.createElement('canvas'); ov.id = 'ov'; $('cv').after(ov); const g = ov.getContext('2d');
 const msg = document.createElement('div'); msg.id = 'labmsg'; $('bar').after(msg);
 const mk = (id, text, title) => { const b = document.createElement('button'); b.id = id; b.textContent = text; b.title = title; return b; };
 const bRed = mk('bRed', 'RedMode', 'Mark things that move on their own'), bAI = mk('bAI', 'AI boxes', 'Mark people, animals and vehicles');
-$('bar').prepend(bRed, bAI);
+const bFog = mk('bFog', 'Fog meter', 'Warn when the view is too poor'), bLamp = mk('bLamp', 'Red lights', 'Circle red lights in fog');
+$('bar').prepend(bFog, bLamp, bRed, bAI);
+const badge = document.createElement('div'); badge.id = 'fogm'; badge.setAttribute('role', 'status'); $('bar').after(badge);
 const extra = document.createElement('div');
 extra.innerHTML = '<label><span>RedMode sensitivity</span><span class="v" id="sensV"></span><input type="range" id="sens" min="0" max="1" step="0.05"></label><label style="grid-template-columns:auto 1fr"><input type="checkbox" id="dbg" style="width:auto"><span>Show tracked points (debug)</span></label>';
 $('tune').prepend(extra);
@@ -86,10 +90,37 @@ function follow(boxes, now) {
   }
 }
 
+// ---------- fog meter and red lights (see.js), on the camera's own picture ----------
+const FOGTEXT = ['little or no fog', 'light haze', 'Foggy. Slow down.<small>\u0915\u094b\u0939\u0930\u093e \u0939\u0948\u0964 \u0927\u0940\u0930\u0947 \u091a\u0932\u0947\u0902\u0964</small>',
+  'View too poor. Slow down.<small>\u0918\u0928\u093e \u0915\u094b\u0939\u0930\u093e\u0964 \u092c\u0939\u0941\u0924 \u0927\u0940\u0930\u0947 \u091a\u0932\u0947\u0902\u0964</small>',
+  'Camera cannot see the road.<small>Wipe the glass and the lens</small>', 'Too dark for the camera to judge'];
+const look = document.createElement('canvas'), lg = look.getContext('2d', { willReadFrequently: true });
+let sLast = 0, fLast = 0, view = null, shown = -1, next = -1, nextAt = 0, red = [], seen = [], sMs = 0;
+function pixels(s, w) {
+  const w0 = s.videoWidth || s.naturalWidth || s.width, h0 = s.videoHeight || s.naturalHeight || s.height, h = Math.round(h0 * w / w0);
+  if (look.width !== w || look.height !== h) { look.width = w; look.height = h; }
+  lg.imageSmoothingQuality = 'high'; lg.drawImage(s, 0, 0, w, h); return [lg.getImageData(0, 0, w, h).data, w, h];
+}
+function see(s, now) {
+  const t = performance.now();
+  if ((cfg.fog || cfg.lamp) && now - fLast > 400) {
+    const m = See.fog(...pixels(s, 320)), k = view ? 1 - Math.exp(-(now - fLast) / 1500) : 1; fLast = now;
+    view = { light: view ? view.light + k * (m.light - view.light) : m.light, contrast: view ? view.contrast + k * (m.contrast - view.contrast) : m.contrast, blocked: m.blocked };
+    const l = See.level(view); if (l !== next) { next = l; nextAt = now; }
+    if (shown < 0 || (l !== shown && now - nextAt > 1200)) shown = l;                       // no flicker between two levels
+  } else if (cfg.lamp && shown > 0 && shown < 4) {
+    const found = See.lamps(...pixels(s, 480)); seen.push(found); if (seen.length > 3) seen.shift();
+    const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < 0.04;                          // a video light must show up in 2 of the last 3 looks
+    red = s instanceof HTMLImageElement ? found : found.filter((a) => seen.filter((f) => f.some((b) => near(a, b))).length >= 2);
+  } else { red = []; seen = []; }
+  sMs = performance.now() - t; draw();
+}
+
 // ---------- called by the page after every rendered frame ----------
-window.__lab = { cfg, get motion() { return mRes; }, get tracks() { return tracks; }, get aiState() { return { aReady, aErr, aMs }; }, frame(s, cv) {
+window.__lab = { cfg, get motion() { return mRes; }, get tracks() { return tracks; }, get fog() { return { ...view, level: shown, ms: sMs }; }, get red() { return red; }, get aiState() { return { aReady, aErr, aMs }; }, frame(s, cv) {
   const now = performance.now();
-  if (s !== src) { src = s; gen++; mRes = null; tracks = full = near = []; mBusy = false; motion.postMessage({ reset: 1 }); }
+  if (s !== src) { src = s; gen++; mRes = null; tracks = full = near = []; mBusy = false; view = null; shown = next = -1; red = []; seen = []; fLast = 0; motion.postMessage({ reset: 1 }); }
+  if ((cfg.fog || cfg.lamp) && now - sLast > 150) { sLast = now; see(s, now); }
   if (cfg.red && !mBusy && now - mLast > 60 && !(s instanceof HTMLImageElement) && !(s.paused)) { mLast = now; try { sendMotion(s, now); } catch (e) { mErr = e.message; } }
   if (cfg.ai && ai && aReady && !aBusy && !aErr) {
     aBusy = true; const t = now / 1000, W = cv.width, H = cv.height;
@@ -118,14 +149,26 @@ function draw() {
     frameBox(k, moving || c ? '#ff2a2a' : '#46d5ff', c ? lw * 1.8 : lw, c ? k.name + ' getting closer' : k.name, moving || c);
   }
   if (M) for (const b of M.boxes) if (!used.has(b)) frameBox(b, b.kind === 2 ? '#ffa21a' : '#ff2a2a', b.kind === 2 ? lw * 0.8 : lw, '');
+  if (cfg.lamp) for (const k of red) {
+    const R = Math.max(W / 45, k.r * W * 2); g.lineWidth = lw + 2; g.strokeStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(k.x * W, k.y * H, R, 0, 7); g.stroke();
+    g.lineWidth = lw; g.strokeStyle = '#ff5ad1'; g.beginPath(); g.arc(k.x * W, k.y * H, R, 0, 7); g.stroke();
+  }
+  const warn = cfg.fog && src && shown > 1; badge.style.display = warn ? 'block' : 'none';
+  if (warn && badge.dataset.l !== String(shown)) { badge.dataset.l = shown; badge.className = 'l' + shown; badge.innerHTML = FOGTEXT[shown]; }
+  if (!warn) badge.dataset.l = '';
   const t = [];
+  if (cfg.fog && shown >= 0 && shown < 2) t.push('Fog meter: ' + FOGTEXT[shown]);
+  if (cfg.lamp && red.length) t.push('<s style="color:#ff5ad1;text-decoration:none">&#9675;</s> red light');
   if (cfg.red) t.push(mErr ? 'RedMode error: ' + mErr : src instanceof HTMLImageElement ? 'RedMode needs video, not a photo' : M ? `<b>&#9632;</b> moving <i>&#9632;</i> ahead, same direction &middot; ${M.state}${cfg.debug ? ` &middot; ${M.n} points &middot; ${M.ms.toFixed(0)} ms` : ''}` : 'RedMode starting');
   if (cfg.ai) t.push(aErr ? 'AI error: ' + aErr.replace(/</g, '&lt;') : aReady ? `<u>&#9632;</u> AI${cfg.debug ? ` ${aMs.toFixed(0)} ms` : ''}` : 'AI loading (about 8 MB, first time only)');
   msg.innerHTML = t.join(' &nbsp; '); msg.style.display = t.length && src ? 'block' : 'none';
 }
-function refresh() { bRed.classList.toggle('on', cfg.red); bAI.classList.toggle('on', cfg.ai); if (cfg.ai) startAI(); draw(); }
+function refresh() { bRed.classList.toggle('on', cfg.red); bAI.classList.toggle('on', cfg.ai); bFog.classList.toggle('on', cfg.fog); bLamp.classList.toggle('on', cfg.lamp); if (cfg.ai) startAI(); draw(); }
 bRed.onclick = () => { cfg.red = !cfg.red; if (cfg.red) { gen++; motion.postMessage({ reset: 1 }); mBusy = false; } save(); refresh(); };
 bAI.onclick = () => { cfg.ai = !cfg.ai; aErr = ''; save(); refresh(); };
+
+bFog.onclick = () => { cfg.fog = !cfg.fog; save(); refresh(); };
+bLamp.onclick = () => { cfg.lamp = !cfg.lamp; red = []; save(); refresh(); };
 
 // ---------- test with a recorded video ----------
 const vf = document.createElement('input'); vf.type = 'file'; vf.accept = 'video/*'; vf.hidden = true; vf.id = 'vfile'; document.body.appendChild(vf);

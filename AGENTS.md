@@ -27,7 +27,7 @@ Figures use the real, openly licensed photographs in `paper/photos`; keep `CREDI
 
 `test/` is an unlisted page (https://fogvision.in/test) for trying features before production. Do not link to it, and do
 not change the production `index.html` for an experiment. `test/index.html` is a patched copy of it, `lab.js` the UI,
-`motion.js` RedMode's engine (runs in a worker), `ai.js` the object detector. Check the engine with
+`motion.js` RedMode's engine (runs in a worker), `ai.js` the object detector.  `see.js` the fog meter and red-light finder (plain functions on pixels). Check the engine with
 `node test/motion.sim.js`. Every deploy replaces the whole site, so always include `test/` in the zip.
 
 /test works offline through `test/sw.js` (scope `/test/` only). **After any change in `test/`, run `node test/stamp.mjs` before
