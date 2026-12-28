@@ -197,7 +197,7 @@ gtag('js', new Date());
     <h2 lang="hi">कोहरे में साफ़ देखने का कैमरा</h2>
     <p lang="hi">Fog Vision आपके फ़ोन के कैमरे की तस्वीर से धुंध कम करता है, ताकि कोहरे में सड़क, लेन और गाड़ियां ज़्यादा साफ़ दिखें। यह मुफ़्त है और कोई ऐप इंस्टॉल नहीं करना पड़ता।</p>
     <h2>Questions</h2>
-    <details><summary>How do I use it?</summary><p>Open fogvision.in on your phone, tap Start camera and choose Allow. Then pick Light fog, Dense fog, Lane assist or Night boost at the top. Pinch with two fingers to zoom in.</p></details>
+    <details><summary>How do I use it?</summary><p>Open fogvision.in on your phone, tap Start camera and choose Allow. Then pick Light fog, Dense fog, Lane assist or Night boost at the top. Pinch with two fingers to zoom in. The buttons hide by themselves; tap the screen to bring them back.</p></details>
     <details><summary>Can it see through thick fog?</summary><p>No. It makes faint things easier to see, but it cannot show what the camera did not capture. Drive slowly and use your fog lights.</p></details>
     <details><summary>Does it work on Android and iPhone?</summary><p>Yes, in an up-to-date Chrome or Safari.</p></details>
     <details><summary>Is my video uploaded?</summary><p>No. The picture is processed on your phone and never leaves it.</p></details>
@@ -832,7 +832,23 @@ function showUI(on) {
   bar.classList.toggle('hidden', !on);
   tune.classList.toggle('hidden', !on);
   $('bInfo').classList.toggle('hidden', !on);
+  $('zoom').classList.toggle('hidden', !on);
+  wakeUI();
 }
+// Less to look at while driving: the controls go away after 8 seconds without a touch. A tap on the picture brings them back.
+var IDLE_MS = 8000, idleTimer = 0;
+function wakeUI() {
+  clearTimeout(idleTimer);
+  if (uiVisible) idleTimer = setTimeout(function () {
+    var busy = !source || startEl.style.display !== 'none' || Object.keys(fingers).length ||
+      tune.classList.contains('open') || $('info').classList.contains('open');
+    if (busy) wakeUI(); else showUI(false);
+  }, IDLE_MS);
+}
+['pointerdown', 'pointerup', 'wheel', 'input'].forEach(function (t) { document.addEventListener(t, wakeUI, { capture:true, passive:true }); });
+bar.addEventListener('scroll', wakeUI, { passive:true });
+document.addEventListener('keydown', function () { if (uiVisible) wakeUI(); else if (source) showUI(true); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && source) showUI(true); });
 
 // Tap the picture: toggle UI. In compare mode, drag to move the split.
 var ptr = null;
@@ -873,6 +889,7 @@ cv.addEventListener('wheel', function (e) { e.preventDefault(); zoomTo(zoom * Ma
 cv.addEventListener('pointerdown', function (e) {
   fingers[e.pointerId] = { x:e.clientX, y:e.clientY };
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  tapped = false;
   grip = pinch();
   if (grip) { ptr = null; return; }   // second finger: this is a pinch, not a tap or a drag
   ptr = { x:e.clientX, y:e.clientY, id:e.pointerId, drag:false, far:false };
@@ -897,12 +914,15 @@ cv.addEventListener('pointermove', function (e) {
   }
   if (zoom > 1) { panX += dx; panY += dy; applyZoom(); }
 });
+// The controls change on 'click', the last event of a tap. Any earlier, and the same tap would also press the button that just appeared.
+var tapped = false;
+cv.addEventListener('click', function () { if (tapped) showUI(!uiVisible); tapped = false; });
 function lift(e) {
   delete fingers[e.pointerId];
   grip = pinch();
   if (!ptr || ptr.id !== e.pointerId) return;
   if (ptr.drag) save();
-  else if (!ptr.far && e.type === 'pointerup') showUI(!uiVisible);
+  else if (!ptr.far && e.type === 'pointerup') tapped = true;
   ptr = null;
 }
 cv.addEventListener('pointerup', lift);
