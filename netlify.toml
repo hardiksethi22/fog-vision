@@ -15,3 +15,13 @@
   to = "https://github.com/nsisodiya/fog-vision/blob/main/paper/fog-vision-paper.pdf"
   status = 302
   force = true
+
+# Icons hardly ever change: let phones keep them for a week.
+[[headers]]
+  for = "/favicon.ico"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/apple-touch-icon.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
