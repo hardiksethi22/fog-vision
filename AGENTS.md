@@ -47,6 +47,12 @@ on purpose. Never send camera images, location or personal details to it. Keep t
 
 Usage counts in `index.html` go through `count()`: fixed names only (`camera_tapped`, `camera_started`, `camera_failed_*`, `camera_help_*`, `camera_recovered` (started after a refusal), `info_opened`, `instagram_tapped`, `zoomed`, `mode_*`), once per page load.
 
+## Licence
+
+Source-available, not open source (`LICENSE`): no hosting by others, no commercial use, no donations; forks are for pull requests.
+Do not call the project "open source" or "MIT" anywhere. Versions before 29 December 2026 stay MIT for people who have them.
+To correct the paper's text without new figures, run `src/build_pdf.js` with `PAPER_COMMIT` and `PAPER_DATE` set to the values printed in the PDF.
+
 ## Search
 
 - `https://fogvision.in/` is the one address for search engines: canonical link, `sitemap.xml`, `robots.txt`, and a permanent redirect from fog-vision.netlify.app in `netlify.toml`.

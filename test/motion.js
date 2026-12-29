@@ -1,4 +1,4 @@
-/* Fog Vision experiments: RedMode motion engine. MIT License, (c) 2026 Narendra Sisodiya.
+/* Fog Vision experiments: RedMode motion engine. (c) 2026 Narendra Sisodiya, all rights reserved. See LICENSE.
  *
  * Finds things that move on their own while the camera itself may be moving.
  *   1. normalise local contrast, so faint fog detail counts as much as strong detail

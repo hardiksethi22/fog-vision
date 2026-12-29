@@ -2,7 +2,7 @@
   "name": "fog-vision-paper",
   "private": true,
   "description": "Build scripts for the Fog Vision technical report (PDF).",
-  "license": "MIT",
+  "license": "SEE LICENSE IN ../LICENSE",
   "scripts": {
     "build": "bash src/build.sh"
   },

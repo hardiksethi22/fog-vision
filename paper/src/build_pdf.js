@@ -45,8 +45,8 @@ html = html.replace('{{table:cost}}', cost);
 
 // ---------- scalar placeholders ----------
 const val = {
-  commit: execSync('git rev-parse --short HEAD', { cwd: P }).toString().trim(),
-  date: new Date().toISOString().slice(0, 10),
+  commit: process.env.PAPER_COMMIT || execSync('git rev-parse --short HEAD', { cwd: P }).toString().trim(),
+  date: process.env.PAPER_DATE || new Date().toISOString().slice(0, 10),
 };
 // Figures are embedded as high-quality JPEG (much smaller PDFs than 220-dpi PNG).
 fs.mkdirSync(path.join(B, 'figjpg'), { recursive: true });

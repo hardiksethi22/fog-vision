@@ -1,4 +1,4 @@
-/* Fog Vision experiments: fog meter and red-light finder. MIT License, (c) 2026 Narendra Sisodiya.
+/* Fog Vision experiments: fog meter and red-light finder. (c) 2026 Narendra Sisodiya, all rights reserved. See LICENSE.
    Plain functions on RGBA pixels, so they can be tested outside the browser. */
 (function (root) {
 'use strict';

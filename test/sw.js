@@ -2,7 +2,7 @@
  * APP and AI are content fingerprints written by `node test/stamp.mjs`. Run it after changing any file listed below.
  *   app files: saved together on install, so versions never mix; a new version waits until it is accepted
  *   AI files:  saved when first used, and kept across app updates until the AI itself changes */
-const APP = '5313f01993f0', AI = '8c151c577cd2';
+const APP = '5be5616664ad', AI = '8c151c577cd2';
 const APP_FILES = ['./', 'see.js', 'lab.js', 'motion.js', 'ai.js', 'app.webmanifest', 'icon-192.png', 'icon-512.png'];
 const AI_FILES = ['vendor/vision_bundle.mjs', 'vendor/vision_wasm_module_internal.js', 'vendor/vision_wasm_module_internal.wasm', 'vendor/efficientdet_lite0.tflite'];
 const PREFIX = 'fogvision-lab-', APP_CACHE = PREFIX + 'app-' + APP, AI_CACHE = PREFIX + 'ai-' + AI;

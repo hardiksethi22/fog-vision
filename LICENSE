@@ -1,21 +1,81 @@
-MIT License
+Fog Vision Contribution License, version 1.0
 
-Copyright (c) 2026 Narendra Sisodiya
+Copyright (c) 2026 Narendra Sisodiya. All rights reserved, except as allowed below.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The source code is public so that people can study it, improve it and send
+the improvements back. It is not open source software. Anyone may use the
+official website, https://fogvision.in/, free of charge.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+"Software" means everything in this repository, except the third-party
+material described in section 6. "Author" means Narendra Sisodiya.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+1. What you may do
+
+   You may, free of charge:
+
+   a) read and study the Software;
+   b) copy, change and run it privately, on your own devices, to learn from
+      it, test it or prepare a contribution;
+   c) fork it on GitHub, and publish your changes in that fork, in order to
+      offer them to the original repository as a pull request.
+
+   Every copy must keep this license and all copyright notices.
+
+2. What you may not do without the Author's written permission
+
+   a) Host or deploy the Software, or a changed version of it, for other
+      people to use. This includes websites, GitHub Pages and similar
+      services, apps and app stores, and embedding it in another page.
+   b) Use it commercially. This includes selling it, charging for access,
+      showing advertising or sponsorship with it, using it in or to promote
+      a paid product or service, and using it in the work of a business.
+   c) Ask for or accept donations, tips or any other payment in connection
+      with it, including through UPI or a QR code.
+   d) Distribute, sublicense or sell copies, other than as section 1(c)
+      allows.
+   e) Present a copy as the original or as approved by the Author. This
+      license gives no right to use the name "Fog Vision" or the Author's
+      name for another site, app or product.
+
+3. Contributions
+
+   By sending a contribution, such as a pull request, you confirm that you
+   have the right to send it. You keep your copyright, and you give the Author
+   a permanent, worldwide, free, non-exclusive and irrevocable right to use,
+   change, publish, distribute, sublicense and relicense the contribution, as
+   part of the Software or otherwise, under any terms, including commercial
+   ones.
+
+4. Ending of permission
+
+   Your permission ends automatically if you break this license. It returns
+   if you stop and correct the breach within 7 days of learning of it, unless
+   the Author has already told you in writing of an earlier breach.
+
+5. Earlier versions
+
+   Versions published in this repository before this license was added were
+   released under the MIT License. This license does not take back the rights
+   already given for those versions. It covers this version and later ones.
+
+6. Third-party material
+
+   Some material belongs to other people and keeps its own license, including
+   the photographs in paper/photos and figures made from them (see
+   paper/photos/CREDITS.md), and the libraries and AI model that
+   test/get-vendor.sh downloads.
+
+7. Other rights
+
+   This license does not limit rights that the law gives you, or the rights
+   that GitHub's Terms of Service give to GitHub and its users.
+
+8. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. AS FAR AS THE LAW ALLOWS, THE AUTHOR IS NOT LIABLE FOR ANY CLAIM,
+   DAMAGE OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE. THE SOFTWARE
+   IS NOT A SAFETY DEVICE AND MUST NOT BE RELIED ON FOR DRIVING.
+
+To ask for permission, open an issue at
+https://github.com/nsisodiya/fog-vision/issues

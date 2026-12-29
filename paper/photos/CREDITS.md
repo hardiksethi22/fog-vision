@@ -2,7 +2,7 @@
 
 Real fog photographs from Wikimedia Commons, used as test inputs for the report. The files here are the
 1280-pixel versions served by Wikimedia, otherwise unmodified. They are **not** covered by this repository's
-MIT licence: each keeps its own licence below. Figures made from a CC BY-SA photograph are available under that
+licence: each keeps its own licence below. Figures made from a CC BY-SA photograph are available under that
 photograph's CC BY-SA licence.
 
 | File | Title and source | Author | Licence |

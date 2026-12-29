@@ -1,6 +1,6 @@
 # Fog Vision
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Live demo](https://img.shields.io/badge/demo-fogvision.in-ffb300)](https://fogvision.in/)
+[![License: contributions only](https://img.shields.io/badge/License-contributions_only-red.svg)](LICENSE) [![Live demo](https://img.shields.io/badge/demo-fogvision.in-ffb300)](https://fogvision.in/)
 
 A 100% front-end web app that uses the phone's rear camera and a real-time WebGL filter to help you see a road in dense night fog more clearly. There's no backend, your video is never uploaded and nothing is installed. It's a single `index.html`.
 
@@ -102,4 +102,10 @@ Issues and pull requests are welcome at https://github.com/nsisodiya/fog-vision.
 
 ## License
 
-[MIT](LICENSE) © 2026 Narendra Sisodiya. The photographs in `paper/photos`, and figures made from them, have [their own licences](paper/photos/CREDITS.md).
+© 2026 Narendra Sisodiya. The code is public so that you can study it and send improvements. It is **not open source**: see the [LICENSE](LICENSE), which is what counts.
+
+- **Allowed:** reading it, running it privately on your own devices, and forking it on GitHub to send a pull request.
+- **Not allowed without written permission:** hosting it or a changed copy for others, putting it in an app, any commercial use, advertising, or collecting donations with it.
+- **Pull requests:** you keep your copyright and let the author use your change under any terms.
+
+Versions published before 29 December 2026 were under the MIT License, and those copies keep it. The photographs in `paper/photos`, and figures made from them, have [their own licences](paper/photos/CREDITS.md).

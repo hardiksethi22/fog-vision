@@ -1,4 +1,4 @@
-/* Fog Vision experiments (hidden test page): RedMode, AI boxes, fog meter and red-light finder. MIT License, (c) 2026 Narendra Sisodiya. */
+/* Fog Vision experiments (hidden test page): RedMode, AI boxes, fog meter and red-light finder. (c) 2026 Narendra Sisodiya, all rights reserved. See LICENSE. */
 (function () {
 'use strict';
 const $ = (id) => document.getElementById(id), KEY = 'fogvision.lab.v1', cfg = { red: true, ai: false, fog: true, lamp: true, debug: false, sens: 0.5 };
