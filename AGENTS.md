@@ -42,11 +42,14 @@ from there with `NODE_USE_ENV_PROXY=1`. Never commit that command: it contains a
 
 ## Experiments (/test1)
 
-`test1/` is a second unlisted page (https://fogvision.in/test1) for newer experiments; `/test` stays as it is. Now: fog filter, then the
-AnimeGANv3 Hayao model as the last stage. **Do not edit `test1/index.html`**: `node test1/make.mjs` makes it from the production page.
-`hayao.js` is the UI, `worker.js` runs the model (WebGPU, else processor). The model is for non-commercial use only and stays unmodified.
-It starts with Light fog: after Dense fog the model turns grain into false lines. It can also redraw real things wrongly (a car became a
-tunnel in one test photo), so keep the safety text and do not move it to production as a driving aid.
+`test1/` is a second unlisted page (https://fogvision.in/test1) for newer experiments; `/test` stays as it is. **Do not edit
+`test1/index.html`**: `node test1/make.mjs` makes it from the production page and takes the old Cartoon and Lane assist modes out (production keeps them).
+- `toon.js`: buttons (ToonAI, Road lines, Red lights), status line, drawing. `worker.js`: the slow work. `road.js`: plain image functions.
+- Order: camera -> road lines (`lines`) -> where is real detail (`detail`, `trust`) -> halo-free fog filter (`prepare`) -> AnimeGANv3 Hayao ->
+  put right against the camera (`correct`: no lines or shapes the camera does not show, camera colours) -> lines and red lights on top.
+- The AI must not get the production filter's picture: its grain becomes cracks, its bright rims become arches (a car turned into a tunnel).
+- Road lines are drawn only where the camera shows a light strip. In photos without a road it does mark wrong things; keep the safety text.
+- The model is for non-commercial use only and stays unmodified. `worker.js` also uses `test/see.js`.
 
 ## Visit counting
 
