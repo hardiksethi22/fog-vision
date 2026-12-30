@@ -13,9 +13,33 @@ put(' We use Google to count visits.', '');
 // settings of its own; starts with Light fog, because Dense fog leaves grain that the AI turns into false lines
 put("'fogvision.v1'", "'fogvision.lab1.v1'");
 put("preset:'dense', p:Object.assign({}, PRESETS.dense)", "preset:'light', p:Object.assign({}, PRESETS.light)");
-// the old Cartoon mode is gone here: ToonAI replaces it. So is Lane assist: Road lines replaces it.
-put('  <button data-preset="toon">Cartoon</button>\n', '');
-put('  <button data-preset="lane">Lane assist</button>\n', '');
+// the old Cartoon mode is gone here: ToonAI replaces it. So is Lane assist: RoadEye replaces it.
+// the bar: modes (one of them) | extras to add on top (any of them). The tools are small icons at the side.
+const icon = (p) => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+cut('<div id="bar" class="hidden">', '<button id="zoom"', `<div id="bar" class="hidden">
+  <div id="modes" role="group" aria-label="Mode"><button data-preset="light">Light fog</button><button data-preset="dense">Dense fog</button><button data-preset="night">Night</button></div>
+  <span class="sep"></span>
+  <div id="extras" role="group" aria-label="Add"></div>
+</div>
+<div id="tools" class="hidden">
+  <button id="bCompare" aria-label="Compare with the camera" title="Compare with the camera">${icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20M7.500 10l-2 2 2 2M16.500 10l2 2-2 2"/>')}</button>
+  <button id="bFull" aria-label="Full screen" title="Full screen">${icon('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button>
+  <button id="bPhoto" aria-label="Test with a photo" title="Test with a photo">${icon('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 18 5-5 3 3 4-5 4 5"/>')}</button>
+</div>
+
+`);
+// no Tune panel, no Off mode, no picture counter
+cut('  #tune { position:fixed;', '  #start { position:fixed;', '');
+cut('  #tune .igcard { margin', '</style>', '');
+put(", tune = $('tune')", ''); put(", fpsEl = $('fps')", '');
+cut('  if (now - fpsT >= 1000)', '}\nfunction ensureLoop', '');
+put("  $('bTune').classList.toggle('on', tune.classList.contains('open'));\n", '');
+put("$('bTune').addEventListener('click', function () { tune.classList.toggle('open'); refreshButtons(); });\n", '');
+cut('// Tune panel', 'function showUI(on) {', 'refreshButtons();\n\n'); put('    syncSliders(); refreshButtons();', '    refreshButtons();');
+put("  tune.classList.toggle('hidden', !on);", "  $('tools').classList.toggle('hidden', !on);"); put("\n      tune.classList.contains('open') ||", '');
+put("    b.classList.toggle('on', b.getAttribute('data-preset') === state.preset);", "    var on = b.getAttribute('data-preset') === state.preset; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);");
+// the mode is always one of the three
+cut("    state.preset = saved.preset || 'custom';", "    if (typeof saved.split", "    if (['light', 'dense', 'night'].indexOf(saved.preset) >= 0) { state.preset = saved.preset; state.p = Object.assign({}, PRESETS[saved.preset]); }\n");
 cut("  { k:'toon',  name:", '];\nvar TOON_OFF', '');
 put("max:1, step:0.01 },\n];", "max:1, step:0.01 }\n];");
 put("var TOON_OFF = { toon:0, levels:5, ink:.9, abst:.55 };\n", '');
@@ -28,17 +52,18 @@ cut('  if (toon) gl.uniform1f(f.u.p_edge, 0);', '  gl.uniform1f(f.u.uCompare', '
 put('state.compare && !toon ? 1 : 0', 'state.compare ? 1 : 0'); put('  if (toon) renderToon(p);\n', '');
 put(",'enh','hA','hB','st','stT','e1','e2'];", '];'); cut(', enh:newTarget(W,H),', '  cv.width = W;', ' };\n');
 put("{ toon:'cartoon' }[state.preset] || state.preset", 'state.preset');
-put(', Lane assist or Night boost at the top.', ' or Night boost at the top. ToonAI redraws the picture with clean lines, Road lines paints over the lane lines and kerbs the camera shows, and Red lights circles red lights.');
+put('Then pick Light fog, Dense fog, Lane assist or Night boost at the top.', 'Then pick one mode: Light fog, Dense fog or Night. After the line you can add extras: + ToonAI redraws the picture with clean lines, and + RoadEye paints over the lane lines and kerbs the camera shows and circles red lights at night.');
 // the AI layer: same place and zoom as the picture, and a hand-over after each drawn frame
 put('<canvas id="cv"></canvas>', '<canvas id="cv"></canvas>\n<canvas id="hy"></canvas>');
 put('  cv.style.transform = zoom', "  cv.style.transform = $('hy').style.transform = zoom");
 put('  if (ok) fpsCount++;', '  if (ok) { fpsCount++; if (window.__after) window.__after(cv, source, state); }');
 // start screen
 put('<h1>Fog Vision</h1>', '<h1>Fog Vision Lab 1</h1>');
-put("<p>Real-time fog and low-light enhancement on your phone's rear camera.", "<p><b>Experiment:</b> a drawing AI (ToonAI) that is kept true to the camera, plus a finder for road lines and red lights. The first start downloads about 10 MB.");
+put("<p>Real-time fog and low-light enhancement on your phone's rear camera.", "<p><b>Experiment:</b> a drawing AI (ToonAI) that is kept true to the camera, plus RoadEye, which marks road lines and red lights. ToonAI downloads about 10 MB the first time you add it.");
 put('<div class="safety"><b>Safety:</b>', '<div class="safety"><b>Safety:</b> Do not drive by this picture. The AI can draw things wrongly, road lines can be missed or marked where there are none, and the picture runs a little late.');
 put('  <section id="about">', '  <small>Drawing AI: <a href="https://github.com/TachibanaYoshino/AnimeGANv3" target="_blank" rel="noopener" style="color:inherit">AnimeGANv3</a> (Hayao style) by Asher Chan, for non-commercial use. Runs on ONNX Runtime Web (MIT).</small>\n  <section id="about">');
 put('</body>', '<script src="toon.js"></script>\n</body>');
+if (/\btune|sliders|fpsEl|'custom'/i.test(s)) throw new Error('Tune code left over: ' + s.match(/.{30}(\btune|sliders|fpsEl|'custom').{30}/i));
 if (/toon\b(?!\.js)|abst|FS_DOG|BILAT/.test(s.replace(/ToonAI/g, ''))) throw new Error('Cartoon code left over: ' + s.match(/.{30}(toon\b(?!\.js)|abst|FS_DOG|BILAT).{30}/));
 fs.writeFileSync(dir + 'index.html', s);
 console.log('test1/index.html', s.length);

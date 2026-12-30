@@ -34,13 +34,6 @@
   #bar .sep { width:1px; height:24px; background:#444; flex:none; }
   #fps { margin-left:auto; color:var(--amber); font-variant-numeric:tabular-nums; padding:0 6px; flex:none; }
   .hidden { opacity:0 !important; pointer-events:none !important; }
-  #tune { position:fixed; right:calc(env(safe-area-inset-right) + 8px); top:calc(env(safe-area-inset-top) + 56px);
-    width:min(320px,calc(100vw - 16px)); max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 72px);
-    overflow-y:auto; background:var(--panel); border:1px solid #333; border-radius:12px; padding:10px 12px; display:none; }
-  #tune.open { display:block; }
-  #tune label { display:grid; grid-template-columns:1fr auto; gap:2px 8px; margin:6px 0 10px; font-size:13px; }
-  #tune label span.v { color:var(--amber); font-variant-numeric:tabular-nums; }
-  #tune input[type=range] { grid-column:1/3; width:100%; accent-color:var(--amber); }
   #start { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
     padding:calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 20px);
     background:radial-gradient(ellipse at 50% 40%,#2a2210 0%,#000 70%); text-align:center; }
@@ -122,17 +115,6 @@
   .igtxt em svg { flex:none; }
   .igbtn { flex:none; padding:8px 14px; border-radius:999px; font-weight:700; font-size:13px; color:#fff;
     background:linear-gradient(45deg,#fa7e1e,#d62976,#962fbf); box-shadow:0 2px 10px rgba(214,41,118,.5); }
-  #tune .igcard { margin:8px 0 2px; max-width:none; }
-  .oss { color:#888; font-size:12.5px; display:flex; align-items:center; gap:6px; justify-content:center; flex-wrap:wrap; }
-  .oss a { color:#ddd; text-decoration:none; border:1px solid #333; border-radius:999px; padding:4px 10px; display:inline-flex; align-items:center; gap:6px; }
-  .oss a:hover { border-color:var(--amber); color:#fff; }
-  #tune .oss { margin-top:10px; }
-  #tune .igcard { gap:9px; padding:8px 9px; }
-  #tune .igava { width:36px; height:36px; }
-  #tune .igava span { font-size:12px; }
-  #tune .igtxt b { font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #tune .igtxt em { font-size:11.5px; }
-  #tune .igbtn { padding:7px 11px; font-size:12px; }
 </style>
 </head>
 <body>
@@ -145,19 +127,15 @@
 <svg id="mark" viewBox="2 -83 623 116" role="img" aria-label="FogVision.in"><path d="M50 -69.8V-58.5H20.9V-40.6H43.2V-29.5H20.9V0H6.9V-69.8ZM57.4 -27.7Q57.4 -36.2 61.2 -42.7Q64.9 -49.2 71.4 -52.8Q77.9 -56.3 85.9 -56.3Q93.9 -56.3 100.4 -52.8Q106.9 -49.2 110.7 -42.7Q114.4 -36.2 114.4 -27.7Q114.4 -19.2 110.6 -12.7Q106.7 -6.2 100.2 -2.6Q93.6 0.9 85.5 0.9Q77.5 0.9 71.1 -2.6Q64.7 -6.2 61 -12.7Q57.4 -19.2 57.4 -27.7ZM100 -27.7Q100 -35.6 95.8 -39.9Q91.7 -44.1 85.7 -44.1Q79.7 -44.1 75.7 -39.9Q71.6 -35.6 71.6 -27.7Q71.6 -19.8 75.5 -15.6Q79.5 -11.3 85.5 -11.3Q89.3 -11.3 92.7 -13.2Q96 -15 98 -18.7Q100 -22.4 100 -27.7ZM165.7 -47.5V-55.4H179.8V0.4Q179.8 8.1 176.7 14.2Q173.6 20.2 167.4 23.8Q161.2 27.3 152.4 27.3Q140.6 27.3 133.1 21.8Q125.5 16.3 124.5 6.8H138.4Q139.5 10.6 143.2 12.9Q146.8 15.1 152 15.1Q158.1 15.1 161.9 11.5Q165.7 7.8 165.7 0.4V-8.2Q163 -4.3 158.2 -1.7Q153.5 0.9 147.4 0.9Q140.4 0.9 134.6 -2.7Q128.8 -6.3 125.5 -12.9Q122.1 -19.4 122.1 -27.9Q122.1 -36.3 125.5 -42.8Q128.8 -49.3 134.6 -52.8Q140.3 -56.3 147.4 -56.3Q153.6 -56.3 158.3 -53.9Q163 -51.4 165.7 -47.5ZM151 -44Q147.1 -44 143.8 -42.1Q140.5 -40.2 138.4 -36.5Q136.4 -32.9 136.4 -27.9Q136.4 -22.9 138.4 -19.2Q140.5 -15.4 143.9 -13.4Q147.2 -11.4 151 -11.4Q154.9 -11.4 158.3 -13.4Q161.7 -15.3 163.7 -19Q165.7 -22.6 165.7 -27.7Q165.7 -32.8 163.7 -36.5Q161.7 -40.1 158.3 -42Q154.9 -44 151 -44ZM257.2 -69.8 231.6 0H214.6L189 -69.8H204L223.2 -14.3L242.3 -69.8ZM265.1 -70.2Q265.1 -73.7 267.6 -76.1Q270 -78.4 273.7 -78.4Q277.4 -78.4 279.9 -76.1Q282.3 -73.7 282.3 -70.2Q282.3 -66.7 279.9 -64.3Q277.4 -62 273.7 -62Q270 -62 267.6 -64.3Q265.1 -66.7 265.1 -70.2ZM280.6 -55.4V0H266.6V-55.4ZM292.4 -17.5H306.5Q306.9 -14.3 309.7 -12.2Q312.4 -10.1 316.5 -10.1Q320.5 -10.1 322.8 -11.7Q325 -13.3 325 -15.8Q325 -18.5 322.3 -19.9Q319.5 -21.2 313.5 -22.8Q307.3 -24.3 303.4 -25.9Q299.4 -27.5 296.6 -30.8Q293.7 -34.1 293.7 -39.7Q293.7 -44.3 296.4 -48.1Q299 -51.9 304 -54.1Q308.9 -56.3 315.6 -56.3Q325.5 -56.3 331.4 -51.4Q337.3 -46.4 337.9 -38H324.5Q324.2 -41.3 321.8 -43.2Q319.3 -45.2 315.2 -45.2Q311.4 -45.2 309.4 -43.8Q307.3 -42.4 307.3 -39.9Q307.3 -37.1 310.1 -35.7Q312.9 -34.2 318.8 -32.7Q324.8 -31.2 328.7 -29.6Q332.6 -28 335.5 -24.6Q338.3 -21.3 338.4 -15.8Q338.4 -11 335.8 -7.2Q333.1 -3.4 328.2 -1.3Q323.2 0.9 316.6 0.9Q309.8 0.9 304.4 -1.6Q299 -4 295.9 -8.2Q292.7 -12.4 292.4 -17.5ZM349.4 -70.2Q349.4 -73.7 351.9 -76.1Q354.3 -78.4 358 -78.4Q361.7 -78.4 364.2 -76.1Q366.6 -73.7 366.6 -70.2Q366.6 -66.7 364.2 -64.3Q361.7 -62 358 -62Q354.3 -62 351.9 -64.3Q349.4 -66.7 349.4 -70.2ZM364.9 -55.4V0H350.9V-55.4ZM376.2 -27.7Q376.2 -36.2 380 -42.7Q383.7 -49.2 390.2 -52.8Q396.7 -56.3 404.7 -56.3Q412.7 -56.3 419.2 -52.8Q425.7 -49.2 429.5 -42.7Q433.2 -36.2 433.2 -27.7Q433.2 -19.2 429.4 -12.7Q425.5 -6.2 419 -2.6Q412.4 0.9 404.3 0.9Q396.3 0.9 389.9 -2.6Q383.5 -6.2 379.9 -12.7Q376.2 -19.2 376.2 -27.7ZM418.8 -27.7Q418.8 -35.6 414.7 -39.9Q410.5 -44.1 404.5 -44.1Q398.5 -44.1 394.5 -39.9Q390.4 -35.6 390.4 -27.7Q390.4 -19.8 394.4 -15.6Q398.3 -11.3 404.3 -11.3Q408.1 -11.3 411.5 -13.2Q414.8 -15 416.8 -18.7Q418.8 -22.4 418.8 -27.7ZM497.3 -32.5V0H483.3V-30.6Q483.3 -37.2 480 -40.8Q476.7 -44.3 471 -44.3Q465.2 -44.3 461.9 -40.8Q458.5 -37.2 458.5 -30.6V0H444.5V-55.4H458.5V-48.5Q461.3 -52.1 465.7 -54.2Q470 -56.2 475.2 -56.2Q485.1 -56.2 491.2 -50Q497.3 -43.7 497.3 -32.5ZM509.1 -7.5Q509.1 -11 511.6 -13.4Q514 -15.7 517.8 -15.7Q521.5 -15.7 523.9 -13.4Q526.3 -11 526.3 -7.5Q526.3 -4 523.9 -1.6Q521.5 0.7 517.8 0.7Q514 0.7 511.6 -1.6Q509.1 -4 509.1 -7.5ZM537.1 -70.2Q537.1 -73.7 539.5 -76.1Q542 -78.4 545.7 -78.4Q549.4 -78.4 551.9 -76.1Q554.3 -73.7 554.3 -70.2Q554.3 -66.7 551.9 -64.3Q549.4 -62 545.7 -62Q542 -62 539.5 -64.3Q537.1 -66.7 537.1 -70.2ZM552.6 -55.4V0H538.6V-55.4ZM620.2 -32.5V0H606.2V-30.6Q606.2 -37.2 602.9 -40.8Q599.6 -44.3 593.9 -44.3Q588.1 -44.3 584.8 -40.8Q581.4 -37.2 581.4 -30.6V0H567.4V-55.4H581.4V-48.5Q584.2 -52.1 588.5 -54.2Q592.9 -56.2 598.1 -56.2Q608 -56.2 614.1 -50Q620.2 -43.7 620.2 -32.5Z"/></svg>
 
 <div id="bar" class="hidden">
-  <button data-preset="light">Light fog</button>
-  <button data-preset="dense">Dense fog</button>
-  <button data-preset="night">Night boost</button>
-  <button data-preset="off">Off</button>
+  <div id="modes" role="group" aria-label="Mode"><button data-preset="light">Light fog</button><button data-preset="dense">Dense fog</button><button data-preset="night">Night</button></div>
   <span class="sep"></span>
-  <button id="bCompare">Compare</button>
-  <button id="bTune">Tune</button>
-  <button id="bFull">Fullscreen</button>
-  <button id="bPhoto" title="Test with a photo">Photo</button>
-  <span id="fps">-- fps</span>
+  <div id="extras" role="group" aria-label="Add"></div>
 </div>
-
-<div id="tune"><div id="tuneCredit"><a class="igcard" href="https://www.instagram.com/narendra_sisodiya_1983/" target="_blank" rel="noopener" aria-label="Follow Narendra Sisodiya on Instagram"><span class="igava"><span>NS</span></span><span class="igtxt"><small>Built by</small><b>Narendra Sisodiya</b><em><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@narendra_sisodiya_1983</em></span><span class="igbtn">Follow</span></a><div class="oss">Free to use · © Narendra Sisodiya <a href="https://github.com/nsisodiya/fog-vision" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Source on GitHub</a></div></div></div>
+<div id="tools" class="hidden">
+  <button id="bCompare" aria-label="Compare with the camera" title="Compare with the camera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20M7.500 10l-2 2 2 2M16.500 10l2 2-2 2"/></svg></button>
+  <button id="bFull" aria-label="Full screen" title="Full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="bPhoto" aria-label="Test with a photo" title="Test with a photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="m4 18 5-5 3 3 4-5 4 5"/></svg></button>
+</div>
 
 <button id="zoom" aria-label="Zoom. Tap to go back to the full picture"></button>
 <button id="bInfo" aria-label="About Fog Vision"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6"/><path d="M12 7.200v.1"/></svg></button>
@@ -172,7 +150,7 @@
 
 <div id="start">
   <h1>Fog Vision Lab 1</h1>
-  <p><b>Experiment:</b> a drawing AI (ToonAI) that is kept true to the camera, plus a finder for road lines and red lights. The first start downloads about 10 MB. Everything runs on your device. Your camera video is never uploaded.</p>
+  <p><b>Experiment:</b> a drawing AI (ToonAI) that is kept true to the camera, plus RoadEye, which marks road lines and red lights. ToonAI downloads about 10 MB the first time you add it. Everything runs on your device. Your camera video is never uploaded.</p>
   <div class="safety"><b>Safety:</b> Do not drive by this picture. The AI can draw things wrongly, road lines can be missed or marked where there are none, and the picture runs a little late. For a passenger or a dashboard-mounted phone. The driver should not hold or watch the screen.</div>
   <button class="big" id="bStart"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.500h3.200L9 5h6l1.800 2.500H20a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 20 19.500H4A1.500 1.500 0 0 1 2.500 18V9A1.500 1.500 0 0 1 4 7.500z"/><circle cx="12" cy="13" r="3.600"/></svg><span id="bStartText">Start camera</span></button>
   <div id="camhint">Your phone will ask for the camera. Tap <b>Allow</b>.<br><span lang="hi">फ़ोन कैमरे की अनुमति मांगेगा, <b>Allow</b> दबाएं।</span></div>
@@ -189,7 +167,7 @@
     <h2 lang="hi">कोहरे में साफ़ देखने का कैमरा</h2>
     <p lang="hi">Fog Vision आपके फ़ोन के कैमरे की तस्वीर से धुंध कम करता है, ताकि कोहरे में सड़क, लेन और गाड़ियां ज़्यादा साफ़ दिखें। यह मुफ़्त है और कोई ऐप इंस्टॉल नहीं करना पड़ता।</p>
     <h2>Questions</h2>
-    <details><summary>How do I use it?</summary><p>Open fogvision.in on your phone, tap Start camera and choose Allow. Then pick Light fog, Dense fog or Night boost at the top. ToonAI redraws the picture with clean lines, Road lines paints over the lane lines and kerbs the camera shows, and Red lights circles red lights. Pinch with two fingers to zoom in. The buttons hide by themselves; tap the screen to bring them back.</p></details>
+    <details><summary>How do I use it?</summary><p>Open fogvision.in on your phone, tap Start camera and choose Allow. Then pick one mode: Light fog, Dense fog or Night. After the line you can add extras: + ToonAI redraws the picture with clean lines, and + RoadEye paints over the lane lines and kerbs the camera shows and circles red lights at night. Pinch with two fingers to zoom in. The buttons hide by themselves; tap the screen to bring them back.</p></details>
     <details><summary>Can it see through thick fog?</summary><p>No. It makes faint things easier to see, but it cannot show what the camera did not capture. Drive slowly and use your fog lights.</p></details>
     <details><summary>Does it work on Android and iPhone?</summary><p>Yes, in an up-to-date Chrome or Safari.</p></details>
     <details><summary>Is my video uploaded?</summary><p>No. The picture is processed on your phone and never leaves it.</p></details>
@@ -224,8 +202,7 @@ var state = { preset:'light', p:Object.assign({}, PRESETS.light), compare:false,
 try {
   var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
   if (saved && saved.p) {
-    state.preset = saved.preset || 'custom';
-    PARAMS.forEach(function (d) { if (typeof saved.p[d.k] === 'number') state.p[d.k] = saved.p[d.k]; });
+    if (['light', 'dense', 'night'].indexOf(saved.preset) >= 0) { state.preset = saved.preset; state.p = Object.assign({}, PRESETS[saved.preset]); }
     if (typeof saved.split === 'number') state.split = saved.split;
   }
 } catch (e) {}
@@ -235,8 +212,8 @@ function save() {
 
 // ---------- DOM ----------
 var $ = function (id) { return document.getElementById(id); };
-var cv = $('cv'), vid = $('vid'), bar = $('bar'), tune = $('tune'), startEl = $('start'), errEl = $('err');
-var fileIn = $('file'), fpsEl = $('fps');
+var cv = $('cv'), vid = $('vid'), bar = $('bar'), startEl = $('start'), errEl = $('err');
+var fileIn = $('file');
 var uiVisible = true;
 
 // ---------- WebGL setup ----------
@@ -512,7 +489,6 @@ function loop() {
   try { ok = render(); } catch (e) { console.error(e); }
   if (ok) { fpsCount++; if (window.__after) window.__after(cv, source, state); }
   var now = performance.now();
-  if (now - fpsT >= 1000) { fpsEl.textContent = Math.round(fpsCount*1000/(now - fpsT)) + ' fps'; fpsCount = 0; fpsT = now; }
 }
 function ensureLoop() { if (!running) { running = true; requestAnimationFrame(loop); } }
 
@@ -630,20 +606,18 @@ fileIn.addEventListener('change', function () {
 // ---------- UI ----------
 function refreshButtons() {
   Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
-    b.classList.toggle('on', b.getAttribute('data-preset') === state.preset);
+    var on = b.getAttribute('data-preset') === state.preset; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
   });
   $('bCompare').classList.toggle('on', state.compare);
-  $('bTune').classList.toggle('on', tune.classList.contains('open'));
 }
 Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) {
   b.addEventListener('click', function () {
     var k = b.getAttribute('data-preset');
     state.preset = k; state.p = Object.assign({}, PRESETS[k]);
-    syncSliders(); refreshButtons(); save(); countMode();
+    refreshButtons(); save(); countMode();
   });
 });
 $('bCompare').addEventListener('click', function () { state.compare = !state.compare; refreshButtons(); });
-$('bTune').addEventListener('click', function () { tune.classList.toggle('open'); refreshButtons(); });
 $('bFull').addEventListener('click', function () {
   var d = document, el = d.documentElement;
   var isFs = d.fullscreenElement || d.webkitFullscreenElement;
@@ -656,31 +630,12 @@ $('bFull').addEventListener('click', function () {
   else done();
 });
 
-// Tune panel
-var sliders = {};
-PARAMS.forEach(function (d) {
-  var lab = document.createElement('label');
-  var name = document.createElement('span'); name.textContent = d.name;
-  var val = document.createElement('span'); val.className = 'v';
-  var inp = document.createElement('input');
-  inp.type = 'range'; inp.min = d.min; inp.max = d.max; inp.step = d.step;
-  inp.addEventListener('input', function () {
-    state.p[d.k] = parseFloat(inp.value); val.textContent = (+inp.value).toFixed(2);
-    state.preset = 'custom'; refreshButtons(); save();
-  });
-  lab.appendChild(name); lab.appendChild(val); lab.appendChild(inp);
-  tune.insertBefore(lab, document.getElementById('tuneCredit'));
-  sliders[d.k] = { inp:inp, val:val };
-});
-function syncSliders() {
-  PARAMS.forEach(function (d) { var s = sliders[d.k]; s.inp.value = state.p[d.k]; s.val.textContent = (+state.p[d.k]).toFixed(2); });
-}
-syncSliders(); refreshButtons();
+refreshButtons();
 
 function showUI(on) {
   uiVisible = on;
   bar.classList.toggle('hidden', !on);
-  tune.classList.toggle('hidden', !on);
+  $('tools').classList.toggle('hidden', !on);
   $('bInfo').classList.toggle('hidden', !on);
   $('zoom').classList.toggle('hidden', !on);
   wakeUI();
@@ -690,8 +645,7 @@ var IDLE_MS = 8000, idleTimer = 0;
 function wakeUI() {
   clearTimeout(idleTimer);
   if (uiVisible) idleTimer = setTimeout(function () {
-    var busy = !source || startEl.style.display !== 'none' || Object.keys(fingers).length ||
-      tune.classList.contains('open') || $('info').classList.contains('open');
+    var busy = !source || startEl.style.display !== 'none' || Object.keys(fingers).length || $('info').classList.contains('open');
     if (busy) wakeUI(); else showUI(false);
   }, IDLE_MS);
 }

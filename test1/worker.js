@@ -53,9 +53,9 @@ async function toon(d, w, h) {
 async function work(q) {
   const a = { id: q.id, ep, size: q.size }, big = pixels(q.bmp, 512, 1, 'road'), W = big.width, H = big.height, t0 = performance.now();
   let f = { lines: [], far: null };
-  if (q.road || q.toon) f = steady(Road.lines(big.data, W, H), W, H, q.still); else before = null;
-  if (q.road && f.lines.length) { a.road = new ImageData(Road.layer(f, Road.paint(f, W, H), W, H), W, H); a.lines = f.lines.length; }
-  if (q.red) {
+  if (q.eye || q.toon) f = steady(Road.lines(big.data, W, H), W, H, q.still); else before = null;
+  if (q.eye && f.lines.length) { a.road = new ImageData(Road.layer(f, Road.paint(f, W, H), W, H), W, H); a.lines = f.lines.length; }
+  if (q.eye) {
     const l = Road.reds(big.data, W, H); seen.push(l); if (seen.length > 3) seen.shift();
     const near = (p, r) => Math.hypot(p.x - r.x, p.y - r.y) < 0.04;
     a.red = q.still ? l : l.filter((p) => seen.filter((s) => s.some((r) => near(p, r))).length >= 2);
