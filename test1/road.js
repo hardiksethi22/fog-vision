@@ -209,7 +209,7 @@ export function layer(found, M, w, h) {
    and signs do not look like that. By day the two cannot be told apart, so nothing is marked. */
 export function reds(raw, w, h) {
   const L = luma(raw), v = blur(L, w, h, 1), s = Math.max(2, Math.round(w / 128)), out = [], keep = []; let all = 0;
-  for (let i = 0; i < L.length; i += 7) all += L[i]; if (all / L.length * 7 > 85) return [];
+  for (let i = 0; i < L.length; i += 7) all += L[i]; if (all / L.length * 7 > 100) return [];
   const DIR = [...Array(16)].map((_, q) => [Math.cos(q * Math.PI / 8), Math.sin(q * Math.PI / 8)]);
   for (let y = s; y < h - s; y++) for (let x = s; x < w - s; x++) {
     const i = y * w + x, c = v[i]; if (c < 75) continue;
