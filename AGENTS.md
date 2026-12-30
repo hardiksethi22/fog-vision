@@ -53,6 +53,11 @@ Source-available, not open source (`LICENSE`): no hosting by others, no commerci
 Do not call the project "open source" or "MIT" anywhere. Versions before 29 December 2026 stay MIT for people who have them.
 To correct the paper's text without new figures, run `src/build_pdf.js` with `PAPER_COMMIT` and `PAPER_DATE` set to the values printed in the PDF.
 
+## Address on the picture
+
+`#mark` in `index.html` shows "FogVision.in" on the live picture at all times, also when the controls hide, so that it appears in
+people's recordings (owner's request). 70 % of the width upright, 45 % sideways. It is an outline, not a font file.
+
 ## Search
 
 - `https://fogvision.in/` is the one address for search engines: canonical link, `sitemap.xml`, `robots.txt`, and a permanent redirect from fog-vision.netlify.app in `netlify.toml`.
