@@ -63,7 +63,8 @@ material described in section 6. "Author" means Narendra Sisodiya.
    Some material belongs to other people and keeps its own license, including
    the photographs in paper/photos and figures made from them (see
    paper/photos/CREDITS.md), and the libraries and AI models that
-   test/get-vendor.sh and test1/get-vendor.sh download.
+   test/get-vendor.sh and test1/get-vendor.sh download, and the model in
+   test1/model (see test1/model/README.md).
 
 7. Other rights
 
