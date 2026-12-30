@@ -2,7 +2,6 @@
    Camera picture -> find road lines and red lights -> fog filter made for the AI -> Hayao model -> put right against the camera.
    (c) 2026 Narendra Sisodiya, all rights reserved. See LICENSE. The model and the runtime have their own licences. */
 import * as Road from './road.js';
-import '../test/see.js';      // red-light finder, shared with /test
 let ort, session, model, ep, before = null, seen = [];
 const say = (m, t) => self.postMessage(m, t || []);
 
@@ -57,7 +56,7 @@ async function work(q) {
   if (q.road || q.toon) f = steady(Road.lines(big.data, W, H), W, H, q.still); else before = null;
   if (q.road && f.lines.length) { a.road = new ImageData(Road.layer(f, Road.paint(f, W, H), W, H), W, H); a.lines = f.lines.length; }
   if (q.red) {
-    const l = self.See.lamps(big.data, W, H); seen.push(l); if (seen.length > 3) seen.shift();
+    const l = Road.reds(big.data, W, H); seen.push(l); if (seen.length > 3) seen.shift();
     const near = (p, r) => Math.hypot(p.x - r.x, p.y - r.y) < 0.04;
     a.red = q.still ? l : l.filter((p) => seen.filter((s) => s.some((r) => near(p, r))).length >= 2);
   } else seen = [];

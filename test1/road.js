@@ -204,3 +204,28 @@ export function layer(found, M, w, h) {
   }
   return o;
 }
+
+/* Red lights at night: a strong lamp is burnt out to nearly white in the middle, with a red ring of glow on all sides. Red paint, leaves
+   and signs do not look like that. By day the two cannot be told apart, so nothing is marked. */
+export function reds(raw, w, h) {
+  const L = luma(raw), v = blur(L, w, h, 1), s = Math.max(2, Math.round(w / 128)), out = [], keep = []; let all = 0;
+  for (let i = 0; i < L.length; i += 7) all += L[i]; if (all / L.length * 7 > 85) return [];
+  const DIR = [...Array(16)].map((_, q) => [Math.cos(q * Math.PI / 8), Math.sin(q * Math.PI / 8)]);
+  for (let y = s; y < h - s; y++) for (let x = s; x < w - s; x++) {
+    const i = y * w + x, c = v[i]; if (c < 75) continue;
+    let top = true, hot = 0; for (let b = -s; b <= s && top; b++) for (let a = -s; a <= s; a++) { const q = i + b * w + a; if (v[q] > c || (v[q] === c && q < i)) { top = false; break; } }
+    if (!top) continue;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) hot = Math.max(hot, raw[(i + b * w + a) * 4]); if (hot < 215) continue;
+    let n = 0, red = 0, sum = 0, ex = 0;                                       // walk around the spot at two distances
+    for (const d of [1.7 * s, 2.6 * s]) for (const [cx, cy] of DIR) {
+      const X = Math.round(x + d * cx), Y = Math.round(y + d * cy); if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+      const j = (Y * w + X) * 4, r = raw[j], g = raw[j + 1], b = raw[j + 2], m = Math.max(g, b); n++; sum += v[Y * w + X];
+      if (r > 60 && r > 1.4 * m && r - m > 28 && g - b < 0.16 * r) { red++; ex += r - m; }
+    }
+    if (red < 0.6 * n || c < 1.45 * sum / n) continue;
+    out.push({ x: (x + 0.5) / w, y: (y + 0.5) / h, r: s / w, s: ex / n + c });
+  }
+  out.sort((a, b) => b.s - a.s);
+  for (const p of out) if (keep.length < 8 && !keep.some((q) => Math.hypot(p.x - q.x, (p.y - q.y) * h / w) < 0.03)) keep.push(p);
+  return keep;
+}

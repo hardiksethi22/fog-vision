@@ -49,7 +49,8 @@ from there with `NODE_USE_ENV_PROXY=1`. Never commit that command: it contains a
   put right against the camera (`correct`: no lines or shapes the camera does not show, camera colours) -> lines and red lights on top.
 - The AI must not get the production filter's picture: its grain becomes cracks, its bright rims become arches (a car turned into a tunnel).
 - Road lines are drawn only where the camera shows a light strip. In photos without a road it does mark wrong things; keep the safety text.
-- The model is for non-commercial use only and stays unmodified. `worker.js` also uses `test/see.js`.
+- Red lights: `reds` in `road.js`. The finder in `test/see.js` misses strong signals, whose middle is burnt out to yellow.
+- The model is for non-commercial use only and stays unmodified.
 
 ## Visit counting
 
