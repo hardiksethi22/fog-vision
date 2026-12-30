@@ -9,8 +9,8 @@
 Production: https://fogvision.in/ (custom domain, DNS at GoDaddy: A @ 75.2.60.5, CNAME www fog-vision.netlify.app) and https://fog-vision.netlify.app/ (Netlify site `fog-vision`, id `44c31011-bbbd-42de-a104-db41c74b0a61`).
 A Netlify token is saved as a network secret for `api.netlify.com` in the cloud environment; send `Authorization: Bearer proxy-injected` and the proxy injects the real token.
 
-    bash test/get-vendor.sh   # AI files for /test, not in git
-    zip -qr /tmp/site.zip index.html favicon.ico apple-touch-icon.png README.md LICENSE netlify.toml paper/photos/CREDITS.md test -x test/motion.sim.js test/get-vendor.sh test/stamp.mjs
+    bash test/get-vendor.sh; bash test1/get-vendor.sh   # AI files for /test and /test1, not in git
+    zip -qr /tmp/site.zip index.html favicon.ico apple-touch-icon.png README.md LICENSE netlify.toml paper/photos/CREDITS.md test test1 -x test/motion.sim.js test/get-vendor.sh test/stamp.mjs test1/get-vendor.sh test1/make.mjs
     curl -sS -X POST https://api.netlify.com/api/v1/sites/44c31011-bbbd-42de-a104-db41c74b0a61/deploys \
       -H "Authorization: Bearer proxy-injected" -H "Content-Type: application/zip" --data-binary @/tmp/site.zip
 
@@ -39,6 +39,14 @@ that deletes its caches and unregisters itself; just deleting the file leaves sa
 If the Netlify API answers 401, the saved token has expired. The Netlify connector's `deploy-site` operation also works: copy
 only the files listed in the zip above into a clean folder with a `netlify.toml` (`publish = "."`), and run the command it gives
 from there with `NODE_USE_ENV_PROXY=1`. Never commit that command: it contains a temporary access key.
+
+## Experiments (/test1)
+
+`test1/` is a second unlisted page (https://fogvision.in/test1) for newer experiments; `/test` stays as it is. Now: fog filter, then the
+AnimeGANv3 Hayao model as the last stage. **Do not edit `test1/index.html`**: `node test1/make.mjs` makes it from the production page.
+`hayao.js` is the UI, `worker.js` runs the model (WebGPU, else processor). The model is for non-commercial use only and stays unmodified.
+It starts with Light fog: after Dense fog the model turns grain into false lines. It can also redraw real things wrongly (a car became a
+tunnel in one test photo), so keep the safety text and do not move it to production as a driving aid.
 
 ## Visit counting
 

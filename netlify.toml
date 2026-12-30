@@ -25,3 +25,14 @@
   for = "/apple-touch-icon.png"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# /test1 (hidden experiment): these two let its AI use several processor cores.
+[[headers]]
+  for = "/test1/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
+[[headers]]
+  for = "/test1/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
