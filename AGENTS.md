@@ -52,6 +52,8 @@ from there with `NODE_USE_ENV_PROXY=1`. Never commit that command: it contains a
 - Road lines are drawn only where the camera shows a light strip. In photos without a road it does mark wrong things; keep the safety text.
 - Red lights: `reds` in `road.js`. The finder in `test/see.js` misses strong signals, whose middle is burnt out to yellow.
 - The model is for non-commercial use only and stays unmodified.
+- The two big ToonAI files (engine .wasm, model) load from jsDelivr to save Netlify bandwidth, with our own copy (`vendor/`, `model/`) as the backup.
+  `worker.js` holds versions and SHA-256 fingerprints: a file that does not match is not used. The model address is pinned to a commit: never rewrite history.
 
 ## Visit counting
 

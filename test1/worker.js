@@ -5,20 +5,46 @@ import * as Road from './road.js';
 let ort, session, model, ep, before = null, seen = [];
 const say = (m, t) => self.postMessage(m, t || []);
 
+// The two big files come from the free jsDelivr service to save our own bandwidth; our own copy is the backup.
+// Each file has a fixed fingerprint (SHA-256): a changed or damaged file is never used.
+const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
+const FILES = {
+  webgpu: { cdn: ORT + 'ort-wasm-simd-threaded.asyncify.wasm', own: './vendor/ort-wasm-simd-threaded.asyncify.wasm', sha: 'ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec' },
+  wasm: { cdn: ORT + 'ort-wasm-simd-threaded.wasm', own: './vendor/ort-wasm-simd-threaded.wasm', sha: '4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d' },
+  model: { cdn: 'https://cdn.jsdelivr.net/gh/nsisodiya/fog-vision@d7f7b290e00f8e4445c85670e368c4906ccaa3d2/test1/model/AnimeGANv3_Hayao_36.onnx', own: './model/AnimeGANv3_Hayao_36.onnx', sha: '95ba7b219073fd5b12f569bc38056ffd3019cf4caf15b1feb9f73d1286c9f69d' },
+};
+const STALL = 10000, from = {}; let hung = false;      // give up on jsDelivr when nothing arrives for this long; a slow download that moves is left alone
+async function bytes(url, sha, stall) {
+  const stop = new AbortController(); let timer; const wait = () => { clearTimeout(timer); if (stall) timer = setTimeout(() => stop.abort(), stall); };
+  try {
+    wait();
+    const r = await fetch(url, { signal: stop.signal, credentials: 'same-origin', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error('download failed (' + r.status + ')');
+    const parts = [], rd = r.body.getReader(); let n = 0;
+    for (;;) { wait(); const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; }
+    const all = new Uint8Array(n); let at = 0; for (const p of parts) { all.set(p, at); at += p.length; }
+    const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', all))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    if (h !== sha) throw new Error('downloaded file is damaged');
+    return all;
+  } finally { clearTimeout(timer); }
+}
+async function get(name) {
+  const f = FILES[name];
+  if (!hung) try { const b = await bytes(f.cdn, f.sha, STALL); from[name] = 'jsdelivr'; return b; } catch (e) { hung = e.name === 'AbortError'; }
+  const b = await bytes(f.own, f.sha, 0); from[name] = 'own'; return b;
+}
+
 async function open(kind) {
   if (session) { try { await session.release(); } catch (e) {} session = null; }
   ort = await import(kind === 'webgpu' ? './vendor/ort.webgpu.bundle.min.mjs' : './vendor/ort.wasm.bundle.min.mjs');
   ort.env.wasm.wasmPaths = new URL('./vendor/', self.location.href).href;
+  ort.env.wasm.wasmBinary = await get(kind);
   ort.env.logLevel = 'error';
   ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)) : 1;
   session = await ort.InferenceSession.create(model.slice(0), { executionProviders: [kind] });
   ep = kind;
 }
 async function start(kind) {
-  if (!model) {
-    const r = await fetch('./vendor/hayao_36.onnx'); if (!r.ok) throw new Error('download failed (' + r.status + ')');
-    model = new Uint8Array(await r.arrayBuffer());
-  }
+  if (!model) model = await get('model');
   if (kind === 'webgpu') { let a = null; try { a = navigator.gpu && await navigator.gpu.requestAdapter(); } catch (e) {} if (!a) kind = 'wasm'; }
   try { await open(kind); } catch (e) { if (kind === 'wasm') throw e; await open('wasm'); }
 }
@@ -72,7 +98,7 @@ self.onmessage = async (m) => {
   const q = m.data;
   try {
     if (q.reset) { before = null; seen = []; return; }
-    if (q.open) { await start(q.open); say({ ready: ep }); return; }
+    if (q.open) { await start(q.open); say({ ready: ep, from }); return; }
     const t = performance.now(), a = await work(q); q.bmp.close(); a.ms = performance.now() - t;
     say(a, [a.toon, a.road].filter(Boolean).map((i) => i.data.buffer));
   } catch (e) {

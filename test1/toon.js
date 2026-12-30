@@ -27,7 +27,7 @@ if (!document.documentElement.requestFullscreen && !document.documentElement.web
 
 // ---------- worker ----------
 const STEPS = [256, 320, 384, 448, 512];
-let worker = null, asked = false, ready = '', busy = false, failed = '', id = 0, sentAt = 0, last = 0, times = [], late = 0, step = 2, tooFast = 0, top = STEPS.length - 1, triedCpu = false;
+let worker = null, asked = false, ready = '', busy = false, failed = '', id = 0, sentAt = 0, last = 0, times = [], late = 0, step = 2, tooFast = 0, top = STEPS.length - 1, triedCpu = false, servers = null;
 let toon = null, road = null, red = [], nLines = 0, full = { width: 0, height: 0 }, from = null, state = null, stillKey = '', drawnSplit = -1, size = 0;
 const any = () => cfg.on || cfg.eye;
 function start() {
@@ -41,7 +41,7 @@ function start() {
   if (cfg.on && !asked) { asked = true; worker.postMessage({ open: 'webgpu' }); status(); }     // the AI is downloaded only when it is wanted
 }
 function got(d) {
-  if (d.ready) { ready = d.ready; stillKey = ''; status(); return; }
+  if (d.ready) { ready = d.ready; servers = d.from; stillKey = ''; status(); return; }
   if (d.error) {
     if (d.id !== undefined) busy = false;
     if (d.ai && !triedCpu) { ready = ''; triedCpu = true; worker.postMessage({ open: 'wasm' }); status(); return; }   // the graphics chip refused: use the processor
@@ -127,5 +127,5 @@ function set(k, v) {
   times = []; stillKey = ''; save(); status();
 }
 for (const k in BUTTONS) { BUTTONS[k].onclick = () => set(k, !cfg[k]); set(k, cfg[k]); }
-window.__toon = { get info() { return { ready, busy, failed, late: Math.round(late), step: STEPS[step], size, toon: !!toon, lines: nLines, red: red.length, shown: hy.style.display === 'block', text: msg.textContent, isolated: self.crossOriginIsolated }; } };
+window.__toon = { get info() { return { from: servers, ready, busy, failed, late: Math.round(late), step: STEPS[step], size, toon: !!toon, lines: nLines, red: red.length, shown: hy.style.display === 'block', text: msg.textContent, isolated: self.crossOriginIsolated }; } };
 })();

@@ -33,6 +33,10 @@
     Cross-Origin-Opener-Policy = "same-origin"
     Cross-Origin-Embedder-Policy = "require-corp"
 [[headers]]
+  for = "/test1/model/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+[[headers]]
   for = "/test1/vendor/*"
   [headers.values]
     Cache-Control = "public, max-age=2592000"
